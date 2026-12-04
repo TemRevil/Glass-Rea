@@ -23,7 +23,7 @@ public static class Rating
             switch (result.Status)
             {
                 case StoreRateAndReviewStatus.Succeeded:
-                    Preferences.Update(s => s.RatingDone = s.Rated = true);
+                    Preferences.Update(s => s.RatingDone = true);
                     return true;
                 case StoreRateAndReviewStatus.CanceledByUser:
                     return false;

@@ -288,7 +288,7 @@
                             </StackPanel>
                             <TextBlock Style="{StaticResource Caption}" Text="A personal network monitor for this PC: what uses the internet, how much, and what's on your network." />
                             <StackPanel Orientation="Horizontal" Spacing="16">
-                                <!-- The Store copy, until it's been rated (Support/Rating.cs). -->
+                                <!-- The Store copy only (Support/Rating.cs); kept after a rating, so it can be changed. -->
                                 <Button x:Name="RateButton" Click="OnRate" Visibility="Collapsed" AutomationProperties.Name="Rate Glass-Rea in the Microsoft Store">
                                     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" /><TextBlock Text="Rate Glass-Rea" /></StackPanel>
                                 </Button>

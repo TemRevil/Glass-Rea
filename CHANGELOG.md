@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Rate Glass-Rea button in Settings > About stays after you've rated, so you can change your rating.
+
 ## 1.2.11
 
 - The Microsoft Store version can be rated without leaving the app: the Rate Glass-Rea button in Settings > About opens Windows' rating box, where you pick the stars and can add a review. Once you've rated it, the button goes away.

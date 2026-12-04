@@ -30,10 +30,7 @@ public sealed class PreferencesState
     /// <summary>The day the rating bar last showed.</summary>
     public DateOnly? RatingAsked { get; set; }
     /// <summary>Rated through the Store's dialog, or "Don't ask again": the bar never shows again.</summary>
-    public bool RatingDone { get; set; }
-    /// <summary>Rated through the Store's dialog: Settings > About no longer offers to rate.</summary>
-    public bool Rated { get; set; }
-}
+    public bool RatingDone { get; set; }}
 
 public static class Preferences
 {
