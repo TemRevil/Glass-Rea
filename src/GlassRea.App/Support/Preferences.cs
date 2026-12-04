@@ -24,6 +24,13 @@ public sealed class PreferencesState
     public string? AnnouncedVersion { get; set; }
     /// <summary>The network the pages count (the floating bar's network switch); null for all of them.</summary>
     public long? Network { get; set; }
+    /// <summary>Days the window was used on, and the last of them, for asking for a rating (Core/Rating/RatingAsk.cs).</summary>
+    public int DaysUsed { get; set; }
+    public DateOnly? LastUsed { get; set; }
+    /// <summary>The day the rating bar last showed.</summary>
+    public DateOnly? RatingAsked { get; set; }
+    /// <summary>Rated through the Store's dialog, or "Don't ask again": the bar never shows again.</summary>
+    public bool RatingDone { get; set; }
 }
 
 public static class Preferences

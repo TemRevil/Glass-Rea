@@ -521,11 +521,10 @@ public sealed partial class SettingsPage : UserControl, IPage
         finally { SaveLogsButton.IsEnabled = true; }
     }
 
-    /// <summary>Opens the Store's rating and review page for Glass-Rea.</summary>
+    /// <summary>Windows' rating dialog for Glass-Rea, as the rating bar opens it.</summary>
     private async void OnRate(object sender, RoutedEventArgs e)
     {
-        try { await Windows.System.Launcher.LaunchUriAsync(new Uri($"ms-windows-store://review/?ProductId={Packaging.StoreProductId}")); }
-        catch (Exception ex) { Log.Error("Settings", "Couldn't open the Store's review page", ex); }
+        if (MainWindow.Instance is { } window) await Rating.Request(window);
     }
 
     private void OnOpenLogs(object sender, RoutedEventArgs e)

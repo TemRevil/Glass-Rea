@@ -84,6 +84,19 @@
                             <Button Content="Remove the other copy" Click="OnRemoveOtherCopy" />
                         </InfoBar.ActionButton>
                     </InfoBar>
+                    <!-- The Store copy asks for a rating (Core/Rating/RatingAsk.cs). Opened only as the person moves to
+                         another page, like FeatureOff, so the page doesn't move under what they're reading. -->
+                    <InfoBar x:Name="RateBar" IsOpen="False" IsClosable="False" Severity="Informational" Title="Enjoying Glass-Rea?"
+                             Message="A rating in the Microsoft Store helps other people find it. It takes a few seconds.">
+                        <InfoBar.IconSource>
+                            <FontIconSource Glyph="&#xE734;" />
+                        </InfoBar.IconSource>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
+                            <Button Content="Rate Glass-Rea" Style="{StaticResource AccentButtonStyle}" Click="OnRateNow" />
+                            <Button Content="Not now" Click="OnRateLater" />
+                            <Button Content="Don't ask again" Click="OnRateNever" />
+                        </StackPanel>
+                    </InfoBar>
                 </StackPanel>
             </Grid>
 

@@ -5,6 +5,7 @@ using GlassRea.App.Support;
 using GlassRea.Core.Alerts;
 using GlassRea.Core.Paths;
 using GlassRea.Core.Protocol;
+using GlassRea.Core.Rating;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
@@ -44,7 +45,8 @@ public sealed partial class MainWindow : Window
     private readonly GlassBackdrop _backdrop = new();
     private string _current = "";
     private DateTime _lastRefresh = DateTime.MinValue;
-    private bool _refreshing, _closing, _shown, _twoCopiesClosed;
+    private bool _refreshing, _closing, _shown, _twoCopiesClosed, _inFront;
+    private TimeSpan _timeInFront; // this time the window was opened, for the rating bar
     private readonly AutoScroll _autoScroll = new();
     private readonly TabLens _lens;
 
@@ -86,7 +88,11 @@ public sealed partial class MainWindow : Window
         Grid.SetRowSpan(_autoScroll, 3);
         Root.Children.Add(_autoScroll);
         _autoScroll.Attach(Root);
-        Activated += (_, e) => { if (e.WindowActivationState == WindowActivationState.Deactivated) _autoScroll.Stop(); };
+        Activated += (_, e) =>
+        {
+            _inFront = e.WindowActivationState != WindowActivationState.Deactivated;
+            if (!_inFront) _autoScroll.Stop();
+        };
         Appearance.Changed += OnAppearance;
         Appearance.Attach(Root, _backdrop, UpdateCaptionButtons);
 
@@ -97,7 +103,11 @@ public sealed partial class MainWindow : Window
 
         _timer = DispatcherQueue.CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(1);
-        _timer.Tick += async (_, _) => await Tick();
+        _timer.Tick += async (_, _) =>
+        {
+            if (_inFront) _timeInFront += _timer.Interval;
+            await Tick();
+        };
         Root.Loaded += (_, _) => Navigate("overview");
     }
 
@@ -110,12 +120,15 @@ public sealed partial class MainWindow : Window
         _lastRefresh = DateTime.MinValue;
         if (page is not null && Root.IsLoaded) Navigate(page);
         if (!_shown) { _shown = true; ArriveDock(); }
+        CountDayOfUse();
     }
 
     private void HideToTray()
     {
         AppWindow.Hide();
         _timer?.Stop();
+        _timeInFront = TimeSpan.Zero;
+        RateBar.IsOpen = false;
         App.Current.TrimMemorySoon();
     }
 
@@ -165,18 +178,19 @@ public sealed partial class MainWindow : Window
             },
         };
         AutomationProperties.SetName(b, t.Label);
-        b.Click += (_, _) => Navigate(t.Key);
+        b.Click += (_, _) => Navigate(t.Key, byTab: true);
         _tabButtons[t.Key] = b;
         return b;
     }
 
-    public async void Navigate(string key)
+    public async void Navigate(string key, bool byTab = false)
     {
         if (key == _current || _tabs.All(t => t.Key != key)) return;
         var first = _current == "";
         _current = key;
         Log.Where = key;
         ShowPermissions();
+        if (byTab) AskForRating();
         var opening = System.Diagnostics.Stopwatch.GetTimestamp();
         var fresh = false;
         foreach (var (k, b) in _tabButtons)
@@ -349,6 +363,44 @@ public sealed partial class MainWindow : Window
     {
         try { await OtherCopy.Remove(); }
         catch (InvalidOperationException ex) { TwoCopies.Message = ex.Message; }
+    }
+
+    // ---------- asking for a rating (the Store copy) ----------
+
+    private void CountDayOfUse()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (Preferences.State.LastUsed == today) return;
+        Preferences.Update(s => { s.DaysUsed = RatingAsk.CountDay(s.DaysUsed, s.LastUsed, today); s.LastUsed = today; });
+    }
+
+    /// <summary>
+    /// Opens the rating bar when it's due, as a page the person chose arrives: never as the window opens, from the tray or
+    /// a notification, when they came for something, and never over another bar, the permission screen or a dialog.
+    /// </summary>
+    private void AskForRating()
+    {
+        var p = Preferences.State;
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (!Packaging.IsPackaged || RateBar.IsOpen || !RatingAsk.Due(p.DaysUsed, p.RatingAsked, p.RatingDone, today, _timeInFront)) return;
+        if (PermissionScreen.Visibility == Visibility.Visible || FeatureOff.IsOpen || Offline.IsOpen || TwoCopies.IsOpen) return;
+        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Count > 0) return;
+        Preferences.Update(s => s.RatingAsked = today);
+        RateBar.IsOpen = true;
+    }
+
+    private async void OnRateNow(object sender, RoutedEventArgs e)
+    {
+        RateBar.IsOpen = false;
+        await Rating.Request(this); // a cancelled dialog counts as "Not now"
+    }
+
+    private void OnRateLater(object sender, RoutedEventArgs e) => RateBar.IsOpen = false;
+
+    private void OnRateNever(object sender, RoutedEventArgs e)
+    {
+        RateBar.IsOpen = false;
+        Preferences.Update(s => s.RatingDone = true);
     }
 
     // ---------- permissions ----------
