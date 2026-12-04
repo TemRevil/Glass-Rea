@@ -1,125 +1,37 @@
-using System.Text.Json.Nodes;
 using GlassRea.Store;
 
 namespace GlassRea.Tests;
 
 public class StoreTests
 {
-    // The shape the Store's API returns for a new submission (a copy of the last published one), cut down.
-    private static JsonObject Copy(string packageVersion = "1.2.10.0", string pricingKey = "pricing", string extraLanguage = "") => (JsonObject)JsonNode.Parse($$"""
-        {
-          "id": "1152921505690000000",
-          "{{pricingKey}}": { "trialPeriod": "NoFreeTrial", "priceId": "Free" },
-          "notesForCertification": "Fixed in 1.2.10; checked as administrator and standard user.",
-          "listings": {
-            "en-us": {
-              "baseListing": {
-                "copyrightAndTrademarkInfo": "Tem Revil",
-                "keywords": [ "old" ],
-                "description": "Old description",
-                "features": [ "Old feature" ],
-                "releaseNotes": "First Microsoft Store release.",
-                "images": [ { "fileName": "shot1.png", "fileStatus": "Uploaded", "imageType": "Screenshot" } ],
-                "title": "Glass-Rea: Data Usage Monitor",
-                "shortDescription": "Old short"
-              },
-              "platformOverrides": {}
-            }{{extraLanguage}}
-          },
-          "fileUploadUrl": "https://blob/upload?sv=2017&sig=x",
-          "applicationPackages": [
-            { "fileName": "Glass-Rea_{{packageVersion}}_x64.msix", "fileStatus": "Uploaded", "id": "1", "version": "{{packageVersion}}", "architecture": "x64" }
-          ]
-        }
-        """)!;
-
     private static Dictionary<string, Listing> Text(List<string>? keywords = null) => new(StringComparer.OrdinalIgnoreCase)
     {
         ["en-us"] = new("Glass-Rea: Data Usage Monitor", "New short", "New description", ["Data per app", "Blocking"], keywords ?? ["data usage"]),
     };
 
     [Fact]
-    public void AnUpdateCarriesTheTextAndPackageAndKeepsTheRest()
+    public void TheKitHasTheStepsWhatsNewAndEveryListingFieldReadyToPaste()
     {
-        var s = Copy();
-        Submission.Apply(s, Text(), "• Faster", "Glass-Rea_1.2.11.0_x64.msix", new Version(1, 2, 11, 0));
-
-        var b = s["listings"]!["en-us"]!["baseListing"]!;
-        Assert.Equal("New description", (string?)b["description"]);
-        Assert.Equal("New short", (string?)b["shortDescription"]);
-        Assert.Equal("• Faster", (string?)b["releaseNotes"]);
-        Assert.Equal(["Data per app", "Blocking"], b["features"]!.AsArray().Select(x => (string?)x));
-        Assert.Equal(["data usage"], b["keywords"]!.AsArray().Select(x => (string?)x));
-        // What only Partner Center sets stays as it was.
-        Assert.Equal("Tem Revil", (string?)b["copyrightAndTrademarkInfo"]);
-        Assert.Equal("shot1.png", (string?)b["images"]![0]!["fileName"]);
-        Assert.Equal("Fixed in 1.2.10; checked as administrator and standard user.", (string?)s["notesForCertification"]);
-        Assert.Equal("Free", (string?)s["pricing"]!["priceId"]);
-
-        var packages = s["applicationPackages"]!.AsArray();
-        Assert.Equal(2, packages.Count);
-        Assert.Equal("PendingDelete", (string?)packages[0]!["fileStatus"]);
-        Assert.Equal("Glass-Rea_1.2.11.0_x64.msix", (string?)packages[1]!["fileName"]);
-        Assert.Equal("PendingUpload", (string?)packages[1]!["fileStatus"]);
+        var text = Kit.Text("1.2.11", "Glass-Rea_1.2.11.0_x64.msix", "• Faster\n• Smaller", Text());
+        Assert.Contains("Glass-Rea 1.2.11 for the Microsoft Store", text);
+        Assert.Contains("add Glass-Rea_1.2.11.0_x64.msix from this folder", text);
+        Assert.Contains("=== What's new in this version ===\r\n\r\n• Faster\r\n• Smaller\r\n", text);
+        Assert.Contains("=== Store listing: en-us ===", text);
+        Assert.Contains("--- Product name ---\r\nGlass-Rea: Data Usage Monitor\r\n", text);
+        Assert.Contains("--- Short description ---\r\nNew short\r\n", text);
+        Assert.Contains("--- Description ---\r\nNew description\r\n", text);
+        Assert.Contains("--- Product features (one per box) ---\r\nData per app\r\nBlocking\r\n", text);
+        Assert.Contains("--- Search terms (one per box) ---\r\ndata usage\r\n", text);
+        Assert.DoesNotMatch("(?<!\r)\n", text); // Notepad line ends throughout
     }
 
     [Fact]
-    public void AFieldLeftOutOfTheFileStaysAsItIs()
+    public void AFieldLeftOutOfTheFileIsLeftOutOfTheKit()
     {
-        var s = Copy();
-        var text = new Dictionary<string, Listing>(StringComparer.OrdinalIgnoreCase) { ["EN-US"] = new(null, null, null, null, null) };
-        Submission.Apply(s, text, "• Faster", "p.msix", new Version(1, 2, 11, 0));
-        var b = s["listings"]!["en-us"]!["baseListing"]!;
-        Assert.Equal("Old description", (string?)b["description"]);
-        Assert.Equal(["old"], b["keywords"]!.AsArray().Select(x => (string?)x));
-        Assert.Equal("• Faster", (string?)b["releaseNotes"]); // always this version's
-    }
-
-    [Fact]
-    public void KeepsTheCasingTheStoreUsed()
-    {
-        var s = (JsonObject)JsonNode.Parse(Copy().ToJsonString().Replace("\"description\"", "\"Description\""))!;
-        Submission.Apply(s, Text(), "• Faster", "p.msix", new Version(1, 2, 11, 0));
-        var b = s["listings"]!["en-us"]!["baseListing"]!.AsObject();
-        Assert.Equal("New description", (string?)b["Description"]);
-        Assert.False(b.ContainsKey("description"));
-    }
-
-    [Theory]
-    [InlineData("1.2.11.0")]
-    [InlineData("1.3.0.0")]
-    public void RefusesAVersionTheStoreAlreadyHas(string inStore)
-    {
-        var e = Assert.Throws<StoreException>(() => Submission.Apply(Copy(inStore), Text(), "• x", "p.msix", new Version(1, 2, 11, 0)));
-        Assert.Contains("Raise <Version>", e.Message);
-    }
-
-    [Fact]
-    public void RefusesToLeaveALanguageWithLastVersionsNotes()
-    {
-        var s = Copy(extraLanguage: """, "ar-sa": { "baseListing": { "description": "x" } }""");
-        var e = Assert.Throws<StoreException>(() => Submission.Apply(s, Text(), "• x", "p.msix", new Version(1, 2, 11, 0)));
-        Assert.Contains("ar-sa", e.Message);
-    }
-
-    [Fact]
-    public void RefusesALanguageTheStoreListingLacks()
-    {
-        var text = Text();
-        text["fr-fr"] = new(null, null, "Bonjour", null, null);
-        var e = Assert.Throws<StoreException>(() => Submission.Apply(Copy(), text, "• x", "p.msix", new Version(1, 2, 11, 0)));
-        Assert.Contains("fr-fr", e.Message);
-    }
-
-    [Fact]
-    public void OnlyItsOwnDraftForThisPackageIsSentLater()
-    {
-        var draft = Copy();
-        Submission.Apply(draft, Text(), "• x", "Glass-Rea_1.2.11.0_x64.msix", new Version(1, 2, 11, 0));
-        Assert.True(Submission.IsDraftOf(draft, "Glass-Rea_1.2.11.0_x64.msix"));
-        Assert.False(Submission.IsDraftOf(draft, "Glass-Rea_1.2.12.0_x64.msix")); // a draft for another version
-        Assert.False(Submission.IsDraftOf(Copy(), "Glass-Rea_1.2.10.0_x64.msix")); // the package already taken in
-        Assert.False(Submission.IsDraftOf(Copy(), "Glass-Rea_1.2.11.0_x64.msix")); // made by hand, no package waiting
+        var text = Kit.Text("1.2.11", "p.msix", "• x", new Dictionary<string, Listing> { ["en-us"] = new(null, null, "Only this", null, null) });
+        Assert.Contains("--- Description ---\r\nOnly this", text);
+        Assert.DoesNotContain("--- Product name ---", text);
+        Assert.DoesNotContain("--- Search terms", text);
     }
 
     [Fact]

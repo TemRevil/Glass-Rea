@@ -50,7 +50,7 @@ jobs:
 
   # The Microsoft Store package, built as the Store workflow builds it, and the listing text checked against the Store's
   # limits, so neither fails for the first time on the day an update goes to the Store. The package is under the
-  # run's Artifacts as "Glass-Rea Store package (unsent)".
+  # run's Artifacts as "Glass-Rea Store package (CI build)".
   store:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -71,7 +71,7 @@ jobs:
       - name: Keep the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Glass-Rea Store package (unsent)
+          name: Glass-Rea Store package (CI build)
           path: publish/store/*.msix
           if-no-files-found: error
           retention-days: 7

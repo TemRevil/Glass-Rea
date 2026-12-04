@@ -190,5 +190,5 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Send it to the Microsoft Store
-        run: gh workflow run store.yml --repo "${{ github.repository }}" --ref "v${{ needs.release.outputs.version }}" -f draft=false
+      - name: Make the Microsoft Store upload kit
+        run: gh workflow run store.yml --repo "${{ github.repository }}" --ref "v${{ needs.release.outputs.version }}"
