@@ -1,0 +1,26 @@
+{
+  "en-us": {
+    "title": "Glass-Rea: Data Usage Monitor",
+    "shortDescription": "See which apps use your internet data, and stop any of them. Glass-Rea is a free, private data usage monitor and network monitor for Windows: data use per app, live traffic, connections, an app firewall and the devices on your network.",
+    "description": "Glass-Rea is a free data usage monitor for Windows. It shows which apps use your internet, how much each one downloads and uploads by day, week and month, and who they talk to, and lets you block any app's internet access in one click. Set a daily or monthly data limit to stay within a capped plan or a mobile hotspot's allowance.\n\n- Overview: the top apps for a day, week or month, what's moving right now, this month's total and the latest alerts. Older history is imported once from what Windows already keeps.\n- Apps: every app that used the internet, with downloaded, uploaded and total, on one network or all of them.\n- Connections: per app, the hosts it talked to, with their names, bytes in and out, and when last seen.\n- Firewall: block or unblock any app's internet access in one click. Blocks hold while Glass-Rea runs, and uninstalling leaves no app blocked.\n- Devices: the devices on your network, named and recognised, with their maker, kind and system.\n- Alerts: an app going online for the first time, a new device on your network, and daily or monthly data limits.\n- A live strip of the last two minutes on every page, light and dark themes, and a glass look you can tune.\n\nPrivate by design: everything stays on your PC. Glass-Rea sends nothing anywhere, has no account and no ads.\n\nFree and open source (MIT): https://github.com/TemRevil/Glass-Rea",
+    "features": [
+      "Data usage per app, by day, week and month",
+      "Block any app's internet access in one click",
+      "Remote hosts per app with DNS names",
+      "Devices on your network, named and recognised",
+      "Data limit and new-app alerts",
+      "Usage per network (Wi-Fi by name)",
+      "Imports history Windows already keeps",
+      "Light and dark themes with a tunable glass look"
+    ],
+    "keywords": [
+      "glass rea",
+      "internet usage",
+      "data usage per app",
+      "network monitor",
+      "bandwidth monitor",
+      "app firewall",
+      "data limit"
+    ]
+  }
+}

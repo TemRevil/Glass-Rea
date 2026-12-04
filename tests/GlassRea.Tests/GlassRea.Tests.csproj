@@ -14,5 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GlassRea.Core\GlassRea.Core.csproj" />
     <ProjectReference Include="..\..\src\GlassRea.Service\GlassRea.Service.csproj" />
+    <ProjectReference Include="..\..\tools\GlassRea.Store\GlassRea.Store.csproj" />
   </ItemGroup>
 </Project>

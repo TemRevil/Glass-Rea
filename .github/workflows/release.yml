@@ -58,6 +58,8 @@ jobs:
     needs: check
     if: needs.check.outputs.go == 'true'
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     timeout-minutes: 300
     env:
       GH_TOKEN: ${{ github.token }}
@@ -176,3 +178,17 @@ jobs:
           "Released v$version, $($asset.digest)"
           # The release's own description, which the app reads instead of the rate-limited API.
           scripts\write-manifest.ps1 -Tag "v$version"
+
+  # A release made with this workflow's token starts no other workflow, so the Store one is started here. Its own job,
+  # so the right to start workflows never reaches the SignPath steps, which are handed the release job's token.
+  store:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Send it to the Microsoft Store
+        run: gh workflow run store.yml --repo "${{ github.repository }}" --ref "v${{ needs.release.outputs.version }}" -f draft=false

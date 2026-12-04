@@ -47,3 +47,31 @@ jobs:
           path: publish/Glass-Rea Setup.exe
           if-no-files-found: error
           retention-days: 7
+
+  # The Microsoft Store package, built as the Store workflow builds it, and the listing text checked against the Store's
+  # limits, so neither fails for the first time on the day an update goes to the Store. The package is under the
+  # run's Artifacts as "Glass-Rea Store package (unsent)".
+  store:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check the listing text and "What's new"
+        run: |
+          dotnet run --project tools/GlassRea.Store -c Release -- check
+          if ($LASTEXITCODE -ne 0) { throw 'store/listing.json or CHANGELOG.md is not ready for the Store.' }
+      - name: Build the Store package
+        run: scripts\build-store.ps1
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Glass-Rea Store package (unsent)
+          path: publish/store/*.msix
+          if-no-files-found: error
+          retention-days: 7

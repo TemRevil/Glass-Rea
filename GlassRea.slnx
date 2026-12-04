@@ -5,6 +5,9 @@
     <Project Path="src/GlassRea.Service/GlassRea.Service.csproj" />
     <Project Path="src/GlassRea.Setup/GlassRea.Setup.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/GlassRea.Store/GlassRea.Store.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/GlassRea.Tests/GlassRea.Tests.csproj" />
   </Folder>

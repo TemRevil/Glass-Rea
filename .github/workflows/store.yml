@@ -1,0 +1,102 @@
+# Sends a Glass-Rea version to the Microsoft Store: builds the Store package on GitHub's Windows machines and makes a
+# new submission with it, the listing text in store/listing.json and the version's CHANGELOG.md section as
+# "What's new" (tools/GlassRea.Store). Everything else in the listing (screenshots, notes for certification, pricing)
+# is copied from the last published submission, as Partner Center does.
+#
+# It starts by itself when a GitHub release v<Version> is published (scripts/release.ps1, or the Release workflow,
+# which starts this one), and sends the update for certification. From the Actions tab (Store, then Run workflow) it
+# can also only prepare a draft in Partner Center, to look over there first (without changing it); running it again with
+# draft off then sends that draft. Each update needs a higher <Version> in
+# Directory.Build.props than the Store has, and a CHANGELOG.md section for it.
+#
+# Needs, in the repository's secrets (Partner Center > Account settings > User management > Microsoft Entra
+# applications: an application with the Manager role, and a key for it):
+#   STORE_TENANT_ID       the Entra tenant (directory) id
+#   STORE_CLIENT_ID       the application's client id
+#   STORE_CLIENT_SECRET   the application's key; it expires, so make a new one in Partner Center before then
+name: Store
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Only prepare it in Partner Center, without sending it for certification
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: store
+  cancel-in-progress: false
+jobs:
+  submit:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Is the Store set up?
+        id: setup
+        env:
+          TENANT: ${{ secrets.STORE_TENANT_ID }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if ($env:TENANT) { "go=true" >> $env:GITHUB_OUTPUT; exit 0 }
+          $why = 'The Store is not set up yet (no STORE_TENANT_ID secret in the repository settings).'
+          if ($env:BY_HAND -eq 'true') { throw $why }
+          "::notice::Nothing sent to the Store: $why"; "go=false" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.setup.outputs.go == 'true'
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.setup.outputs.go == 'true'
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Check the version, the listing text and "What's new"
+        if: steps.setup.outputs.go == 'true'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:TAG -and $env:TAG -ne "v$version") { throw "Release $env:TAG holds version $version in Directory.Build.props." }
+          dotnet run --project tools/GlassRea.Store -c Release -- check
+          if ($LASTEXITCODE -ne 0) { throw 'store/listing.json or CHANGELOG.md is not ready for the Store.' }
+
+      - name: Build and test
+        if: steps.setup.outputs.go == 'true'
+        run: |
+          dotnet build GlassRea.slnx -warnaserror
+          if ($LASTEXITCODE -ne 0) { throw 'The build failed.' }
+          dotnet test tests\GlassRea.Tests --no-build
+          if ($LASTEXITCODE -ne 0) { throw 'The tests failed.' }
+
+      - name: Build the Store package
+        if: steps.setup.outputs.go == 'true'
+        run: scripts\build-store.ps1
+
+      - name: Keep the package
+        if: steps.setup.outputs.go == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Glass-Rea Store package
+          path: publish/store/*.msix
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Send it to the Store
+        if: steps.setup.outputs.go == 'true'
+        env:
+          STORE_TENANT_ID: ${{ secrets.STORE_TENANT_ID }}
+          STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
+          STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
+          DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
+        run: |
+          $msix = (Get-ChildItem publish\store\*.msix | Select-Object -First 1).FullName
+          $extra = if ($env:DRAFT -eq 'true') { @('--draft') } else { @() }
+          dotnet run --project tools/GlassRea.Store -c Release -- submit $msix @extra
+          if ($LASTEXITCODE -ne 0) { throw 'The Store submission failed; the message above says why.' }
