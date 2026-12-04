@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.12
 
 - The Rate Glass-Rea button in Settings > About stays after you've rated, so you can change your rating.
 
