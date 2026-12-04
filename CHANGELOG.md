@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.11
 
-- The Microsoft Store version can be rated without leaving the app: Rate Glass-Rea in Settings > About opens Windows' rating box, where you pick the stars and can add a review.
+- The Microsoft Store version can be rated without leaving the app: the Rate Glass-Rea button in Settings > About opens Windows' rating box, where you pick the stars and can add a review. Once you've rated it, the button goes away.
 - From the third day you use it, the Microsoft Store version asks for a rating at most once a day, in a bar that opens as you move to another page: Rate Glass-Rea, Not now, or Don't ask again. Once you've rated it, it stops asking.
 
 ## 1.2.10

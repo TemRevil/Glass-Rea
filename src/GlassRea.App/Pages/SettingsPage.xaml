@@ -287,9 +287,12 @@
                                 </StackPanel>
                             </StackPanel>
                             <TextBlock Style="{StaticResource Caption}" Text="A personal network monitor for this PC: what uses the internet, how much, and what's on your network." />
-                            <StackPanel Orientation="Horizontal" Spacing="20">
-                                <HyperlinkButton Content="temrevil.com" NavigateUri="https://temrevil.com" Padding="0" AutomationProperties.Name="Visit temrevil.com" />
-                                <HyperlinkButton x:Name="RateButton" Content="Rate Glass-Rea" Click="OnRate" Padding="0" Visibility="Collapsed" AutomationProperties.Name="Rate Glass-Rea in the Microsoft Store" />
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <!-- The Store copy, until it's been rated (Support/Rating.cs). -->
+                                <Button x:Name="RateButton" Click="OnRate" Visibility="Collapsed" AutomationProperties.Name="Rate Glass-Rea in the Microsoft Store">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" /><TextBlock Text="Rate Glass-Rea" /></StackPanel>
+                                </Button>
+                                <HyperlinkButton Content="temrevil.com" NavigateUri="https://temrevil.com" Padding="0" VerticalAlignment="Center" AutomationProperties.Name="Visit temrevil.com" />
                             </StackPanel>
                         </StackPanel>
                     </Border>

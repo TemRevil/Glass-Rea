@@ -52,12 +52,11 @@ public sealed partial class SettingsPage : UserControl, IPage
         BuildGlassControls();
         ShowAppearance();
         Unloaded += (_, _) => Appearance.Changed -= ShowAppearance;
-        Loaded += (_, _) => { ShowAppearance(); Appearance.Changed += ShowAppearance; };
+        Loaded += (_, _) => { ShowAppearance(); Appearance.Changed += ShowAppearance; ShowRate(); };
         VersionText.Text = $"Version {Updater.Current.ToString(3)}{(Packaging.IsPackaged ? ", from the Microsoft Store" : "")}";
         AutoUpdateBox.IsOn = Preferences.State.CheckForUpdates;
         if (Packaging.IsPackaged) CheckButton.Visibility = AutoUpdateRow.Visibility = Visibility.Collapsed;
-        // Only the Store copy has a listing to rate.
-        if (Packaging.IsPackaged) RateButton.Visibility = Visibility.Visible;
+        ShowRate();
         ShowUpdate();
         // The page is kept between visits: listen only while it's on screen.
         Unloaded += (_, _) => { SectionRequested -= OnSectionRequested; Updater.Checked -= OnUpdateChecked; };
@@ -521,10 +520,15 @@ public sealed partial class SettingsPage : UserControl, IPage
         finally { SaveLogsButton.IsEnabled = true; }
     }
 
+    /// <summary>Only the Store copy has a listing to rate; once rated (here or from the rating bar), nothing is left to ask.</summary>
+    private void ShowRate() =>
+        RateButton.Visibility = Packaging.IsPackaged && !Preferences.State.Rated ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>Windows' rating dialog for Glass-Rea, as the rating bar opens it.</summary>
     private async void OnRate(object sender, RoutedEventArgs e)
     {
         if (MainWindow.Instance is { } window) await Rating.Request(window);
+        ShowRate();
     }
 
     private void OnOpenLogs(object sender, RoutedEventArgs e)
