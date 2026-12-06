@@ -106,7 +106,11 @@ public sealed partial class MainWindow : Window
         _timer.Interval = TimeSpan.FromSeconds(1);
         _timer.Tick += async (_, _) =>
         {
-            if (_inFront) _timeInFront += _timer.Interval;
+            if (_inFront)
+            {
+                _timeInFront += _timer.Interval;
+                if (_timeInFront == RatingAsk.Settled) AskSomething(); // 5 seconds in: the rating or survey bar (Core/Survey/Asks.cs)
+            }
             await Tick();
         };
         Root.Loaded += (_, _) => Navigate("overview");
@@ -377,9 +381,8 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Opens the rating or the survey bar when one is due (Core/Survey/Asks.cs), as a page the person chose arrives:
-    /// never as the window opens, from the tray or a notification, when they came for something, and never over another
-    /// bar, the permission screen or a dialog.
+    /// Opens the rating or the survey bar when one is due (Core/Survey/Asks.cs): 5 seconds after the window comes to the
+    /// front, or as a page the person chose arrives. Never over another bar, the permission screen or a dialog.
     /// </summary>
     private void AskSomething()
     {

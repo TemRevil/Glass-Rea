@@ -97,9 +97,9 @@
                             <Button Content="Don't ask again" Click="OnRateNever" />
                         </StackPanel>
                     </InfoBar>
-                    <!-- Both copies: the survey (Controls/SurveyDialog.cs), asked as Core/Survey/SurveyAsk.cs says. -->
+                    <!-- Both copies: the survey (Controls/SurveyDialog.cs), asked as Core/Survey/Asks.cs says. -->
                     <InfoBar x:Name="SurveyBar" IsOpen="False" IsClosable="False" Severity="Informational" Title="Help shape Glass-Rea"
-                             Message="Two quick questions: would you like it in another language, and is there anything you'd change?">
+                             Message="A few quick questions: would you like it in another language, and is there anything you'd change?">
                         <InfoBar.IconSource>
                             <FontIconSource Glyph="&#xE939;" />
                         </InfoBar.IconSource>

@@ -104,8 +104,18 @@ public class SurveyTests
     }
 
     private static Ask Next(bool store = true, DateOnly? ratingAsked = null, bool ratingDone = false, DateOnly? surveyAsked = null,
-        int surveyAsks = 0, bool surveyDone = false, int daysUsed = 9) =>
-        Asks.Next(store, daysUsed, Today, Settled, ratingAsked, ratingDone, surveyAsked, surveyAsks, surveyDone);
+        int surveyAsks = 0, bool surveyDone = false, int daysUsed = 9, TimeSpan? inFront = null) =>
+        Asks.Next(store, daysUsed, Today, inFront ?? Settled, ratingAsked, ratingDone, surveyAsked, surveyAsks, surveyDone);
+
+    [Fact]
+    public void BothComeFiveSecondsAfterTheWindowOpens()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(5), RatingAsk.Settled);
+        Assert.Equal(TimeSpan.FromSeconds(5), SurveyAsk.Settled);
+        Assert.Equal(Ask.None, Next(inFront: TimeSpan.FromSeconds(4)));
+        Assert.Equal(Ask.Survey, Next(inFront: TimeSpan.FromSeconds(5)));
+        Assert.Equal(Ask.Rating, Next(inFront: TimeSpan.FromSeconds(5), surveyDone: true));
+    }
 
     [Fact]
     public void TheSurveyGoesBeforeADailyRatingAsk()
@@ -138,6 +148,7 @@ public class SurveyTests
     [Fact]
     public void OnlyOnceTheWindowHasBeenInFrontAWhile()
     {
-        Assert.False(SurveyAsk.Due(9, null, 0, false, Today, Settled - TimeSpan.FromSeconds(1)));
+        Assert.False(SurveyAsk.Due(9, null, 0, false, Today, SurveyAsk.Settled - TimeSpan.FromSeconds(1)));
+        Assert.True(SurveyAsk.Due(9, null, 0, false, Today, SurveyAsk.Settled));
     }
 }
