@@ -30,7 +30,18 @@ public sealed class PreferencesState
     /// <summary>The day the rating bar last showed.</summary>
     public DateOnly? RatingAsked { get; set; }
     /// <summary>Rated through the Store's dialog, or "Don't ask again": the bar never shows again.</summary>
-    public bool RatingDone { get; set; }}
+    public bool RatingDone { get; set; }
+    /// <summary>The day the survey bar last showed, and how many times it has (Core/Survey/SurveyAsk.cs).</summary>
+    public DateOnly? SurveyAsked { get; set; }
+    public int SurveyAsks { get; set; }
+    /// <summary>The survey was sent, or "Don't ask again": the survey bar never shows again. Send feedback stays.</summary>
+    public bool SurveyDone { get; set; }
+    /// <summary>
+    /// The survey's second answer: would they like to be asked for feedback, or told what's new, now and then. Null until
+    /// answered. Kept for asks to come; the rating bar doesn't read it.
+    /// </summary>
+    public bool? WantsAsks { get; set; }
+}
 
 public static class Preferences
 {

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A short survey asks whether you'd like Glass-Rea in another language, and which, whether you'd like it to ask for your feedback or tell you what's new now and then, and if there's anything you'd like to see or change. Send feedback in Settings > About opens it any time. From the fifth day you use the app, a bar offers it as you move to another page, a week apart and three times at most, never on a day the rating bar showed: Answer, Not now, or Don't ask again. Answers are sent only when you click Send, with the app's version and nothing else (PRIVACY.md).
+- Delete history's confirmation follows the app's light or dark theme instead of Windows'.
+
 ## 1.2.12
 
 - The Rate Glass-Rea button in Settings > About stays after you've rated, so you can change your rating.

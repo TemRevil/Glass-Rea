@@ -6,6 +6,7 @@ using GlassRea.Core.Alerts;
 using GlassRea.Core.Paths;
 using GlassRea.Core.Protocol;
 using GlassRea.Core.Rating;
+using GlassRea.Core.Survey;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
@@ -129,6 +130,7 @@ public sealed partial class MainWindow : Window
         _timer?.Stop();
         _timeInFront = TimeSpan.Zero;
         RateBar.IsOpen = false;
+        SurveyBar.IsOpen = false;
         App.Current.TrimMemorySoon();
     }
 
@@ -190,7 +192,7 @@ public sealed partial class MainWindow : Window
         _current = key;
         Log.Where = key;
         ShowPermissions();
-        if (byTab) AskForRating();
+        if (byTab) AskSomething();
         var opening = System.Diagnostics.Stopwatch.GetTimestamp();
         var fresh = false;
         foreach (var (k, b) in _tabButtons)
@@ -365,7 +367,7 @@ public sealed partial class MainWindow : Window
         catch (InvalidOperationException ex) { TwoCopies.Message = ex.Message; }
     }
 
-    // ---------- asking for a rating (the Store copy) ----------
+    // ---------- asking for a rating (the Store copy) or the survey ----------
 
     private void CountDayOfUse()
     {
@@ -375,19 +377,33 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Opens the rating bar when it's due, as a page the person chose arrives: never as the window opens, from the tray or
-    /// a notification, when they came for something, and never over another bar, the permission screen or a dialog.
+    /// Opens the rating or the survey bar when one is due (Core/Survey/Asks.cs), as a page the person chose arrives:
+    /// never as the window opens, from the tray or a notification, when they came for something, and never over another
+    /// bar, the permission screen or a dialog.
     /// </summary>
-    private void AskForRating()
+    private void AskSomething()
     {
+        if (RateBar.IsOpen || SurveyBar.IsOpen) return;
         var p = Preferences.State;
         var today = DateOnly.FromDateTime(DateTime.Now);
-        if (!Packaging.IsPackaged || RateBar.IsOpen || !RatingAsk.Due(p.DaysUsed, p.RatingAsked, p.RatingDone, today, _timeInFront)) return;
-        if (PermissionScreen.Visibility == Visibility.Visible || FeatureOff.IsOpen || Offline.IsOpen || TwoCopies.IsOpen) return;
-        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Count > 0) return;
-        Preferences.Update(s => s.RatingAsked = today);
-        RateBar.IsOpen = true;
+        var ask = Asks.Next(Packaging.IsPackaged, p.DaysUsed, today, _timeInFront, p.RatingAsked, p.RatingDone, p.SurveyAsked, p.SurveyAsks, p.SurveyDone);
+        if (ask == Ask.None || !Calm()) return;
+        if (ask == Ask.Rating)
+        {
+            Preferences.Update(s => s.RatingAsked = today);
+            RateBar.IsOpen = true;
+        }
+        else
+        {
+            Preferences.Update(s => { s.SurveyAsked = today; s.SurveyAsks++; });
+            SurveyBar.IsOpen = true;
+        }
     }
+
+    /// <summary>Nothing else is asking: no other bar, the permission screen or a dialog.</summary>
+    private bool Calm() =>
+        PermissionScreen.Visibility != Visibility.Visible && !FeatureOff.IsOpen && !Offline.IsOpen && !TwoCopies.IsOpen
+        && Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Count == 0;
 
     private async void OnRateNow(object sender, RoutedEventArgs e)
     {
@@ -401,6 +417,20 @@ public sealed partial class MainWindow : Window
     {
         RateBar.IsOpen = false;
         Preferences.Update(s => s.RatingDone = true);
+    }
+
+    private async void OnSurveyNow(object sender, RoutedEventArgs e)
+    {
+        SurveyBar.IsOpen = false;
+        await SurveyDialog.Open(Root.XamlRoot); // Cancel counts as "Not now"
+    }
+
+    private void OnSurveyLater(object sender, RoutedEventArgs e) => SurveyBar.IsOpen = false;
+
+    private void OnSurveyNever(object sender, RoutedEventArgs e)
+    {
+        SurveyBar.IsOpen = false;
+        Preferences.Update(s => s.SurveyDone = true);
     }
 
     // ---------- permissions ----------

@@ -18,6 +18,16 @@ How much each app sends and receives and on which network (by the name Windows g
 
 That is the only thing the app or the service sends over the internet by itself.
 
+## When you answer the survey
+
+**Send feedback** in Settings > About, and a bar that asks a few times from the fifth day you use the app, open a short survey: would you like Glass-Rea in another language (and which), would you like it to ask for your feedback or tell you what's new now and then, and anything you'd like to see or change. Your answer to the second question is also kept in the app's settings on your PC. Nothing is sent until you click Send, and nothing is sent again later.
+
+What's sent: your answers, the app's version (such as 1.2.13), and whether it's the Microsoft Store or the setup version. Nothing else about you or your PC. It goes to Glass-Rea's own survey service on Cloudflare (`glass-rea.temrevil.workers.dev`), which keeps the answers in a Cloudflare D1 database and reads them only to decide what to build next. Please don't write names, emails or other personal details in your notes.
+
+To keep one person from sending hundreds of answers, the service counts answers per sender for the day: it keeps a one-way code made from your internet address, a secret and the date, which can't be turned back into the address, and deletes it the next day. Your address itself isn't stored. Cloudflare handles the request as described in its privacy policy: https://www.cloudflare.com/privacypolicy/
+
+Answers carry no name, so they can't be looked up by person. To have one removed, open an issue quoting what you wrote and the day you sent it.
+
 ## On your own network
 
 While Device discovery is on, the service names the devices on your network by talking to them directly: it pings them, asks them for their names, and listens for the announcements they broadcast. None of this leaves your network, and turning it off stops it and removes its firewall rule. [SECURITY.md](SECURITY.md#local-network-discovery) lists exactly what it sends and listens for.

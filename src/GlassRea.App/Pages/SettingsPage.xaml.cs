@@ -226,6 +226,7 @@ public sealed partial class SettingsPage : UserControl, IPage
         var ask = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = Appearance.IsDark ? ElementTheme.Dark : ElementTheme.Light, // a popup, outside the window's theme
             Title = "Delete history?",
             Content = "Usage, connections, devices and alerts recorded so far are removed. Settings and blocks stay.",
             PrimaryButtonText = "Delete",
@@ -522,6 +523,8 @@ public sealed partial class SettingsPage : UserControl, IPage
     }
 
     /// <summary>Windows' rating dialog for Glass-Rea, as the rating bar opens it. Offered even after a rating, to change it.</summary>
+    private async void OnFeedback(object sender, RoutedEventArgs e) => await SurveyDialog.Open(XamlRoot);
+
     private async void OnRate(object sender, RoutedEventArgs e)
     {
         if (MainWindow.Instance is { } window) await Rating.Request(window);

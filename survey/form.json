@@ -1,0 +1,24 @@
+{
+  "notesMax": 2000,
+  "otherLanguageMax": 60,
+  "languages": [
+    { "id": "ar", "name": "Arabic (العربية)" },
+    { "id": "zh-Hans", "name": "Chinese, Simplified (简体中文)" },
+    { "id": "fr", "name": "French (Français)" },
+    { "id": "de", "name": "German (Deutsch)" },
+    { "id": "hi", "name": "Hindi (हिन्दी)" },
+    { "id": "id", "name": "Indonesian (Bahasa Indonesia)" },
+    { "id": "it", "name": "Italian (Italiano)" },
+    { "id": "ja", "name": "Japanese (日本語)" },
+    { "id": "ko", "name": "Korean (한국어)" },
+    { "id": "fa", "name": "Persian (فارسی)" },
+    { "id": "pl", "name": "Polish (Polski)" },
+    { "id": "pt-BR", "name": "Portuguese, Brazil (Português)" },
+    { "id": "ru", "name": "Russian (Русский)" },
+    { "id": "es", "name": "Spanish (Español)" },
+    { "id": "tr", "name": "Turkish (Türkçe)" },
+    { "id": "uk", "name": "Ukrainian (Українська)" },
+    { "id": "ur", "name": "Urdu (اردو)" },
+    { "id": "vi", "name": "Vietnamese (Tiếng Việt)" }
+  ]
+}

@@ -1,0 +1,24 @@
+// Glass-Rea's survey: the app's Settings > About > Send feedback posts answers here (src/index.ts), kept in D1.
+// Deploy from this folder with `npx wrangler deploy`; read answers with the commands in AGENTS.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "glass-rea",
+  "account_id": "7e080599d8a683f7a47aeb552ef1d46b",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Off: Workers Logs would keep each request's headers, which hold the sender's address (PRIVACY.md says it isn't kept).
+  "observability": { "enabled": false },
+  // Each day, deletes the previous days' limit counts even when no answer comes in (src/index.ts, scheduled).
+  "triggers": { "crons": ["17 0 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "glass-rea",
+      "database_id": "838442f7-04f3-4c3e-8ce8-7ffe100feaac",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secret, set with `npx wrangler secret put SENDER_SALT`: salts the per-sender limit's hash.
+}

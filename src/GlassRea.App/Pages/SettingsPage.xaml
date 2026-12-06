@@ -288,6 +288,10 @@
                             </StackPanel>
                             <TextBlock Style="{StaticResource Caption}" Text="A personal network monitor for this PC: what uses the internet, how much, and what's on your network." />
                             <StackPanel Orientation="Horizontal" Spacing="16">
+                                <!-- Both copies: the survey (Controls/SurveyDialog.cs), open whenever someone wants to say something. -->
+                                <Button Click="OnFeedback" AutomationProperties.Name="Send feedback about Glass-Rea">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE939;" FontSize="14" /><TextBlock Text="Send feedback" /></StackPanel>
+                                </Button>
                                 <!-- The Store copy only (Support/Rating.cs); kept after a rating, so it can be changed. -->
                                 <Button x:Name="RateButton" Click="OnRate" Visibility="Collapsed" AutomationProperties.Name="Rate Glass-Rea in the Microsoft Store">
                                     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE734;" FontSize="14" /><TextBlock Text="Rate Glass-Rea" /></StackPanel>
