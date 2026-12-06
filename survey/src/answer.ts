@@ -72,6 +72,22 @@ export function limitRefusal(senderToday: number, everyoneToday: number): string
   return null;
 }
 
+/**
+ * What counts as one sender: an IPv4 address, or an IPv6 address's /64, since one connection is given a whole /64 and
+ * could otherwise send from a new address each time.
+ */
+export function senderAddress(ip: string): string {
+  const address = ip.trim().toLowerCase();
+  if (!address.includes(":")) return address;
+  const last = address.slice(address.lastIndexOf(":") + 1);
+  if (last.includes(".")) return last; // IPv4 written inside IPv6 (::ffff:203.0.113.7)
+  const [head, tail = ""] = address.split("::");
+  const front = head ? head.split(":") : [];
+  const back = address.includes("::") && tail ? tail.split(":") : [];
+  const groups = [...front, ...Array(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back];
+  return groups.slice(0, 4).map((g) => parseInt(g || "0", 16).toString(16)).join(":") + "::/64";
+}
+
 /** The sender's key for the day's limit: never the address itself, and different each day. */
 export async function senderKey(salt: string, address: string, day: string): Promise<string> {
   const bytes = new TextEncoder().encode(`${salt}\n${address}\n${day}`);

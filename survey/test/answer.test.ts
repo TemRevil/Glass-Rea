@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTES_MAX, PER_DAY, PER_SENDER_PER_DAY, limitRefusal, parseAnswer, senderKey } from "../src/answer.ts";
+import { NOTES_MAX, PER_DAY, PER_SENDER_PER_DAY, limitRefusal, parseAnswer, senderAddress, senderKey } from "../src/answer.ts";
 
 const good = { version: "1.2.13", channel: "store", moreLanguages: true, languages: ["ar", "fr"], otherLanguage: "Swahili", moreAsks: false, notes: "Nice app." };
 
@@ -76,4 +76,14 @@ test("the sender key hides the address and changes each day and with the salt", 
   assert.notEqual(k, await senderKey("salt", "203.0.113.7", "2026-12-07"));
   assert.notEqual(k, await senderKey("other", "203.0.113.7", "2026-12-06"));
   assert.notEqual(k, await senderKey("salt", "203.0.113.8", "2026-12-06"));
+});
+
+test("an IPv6 sender is its /64, so new addresses in it count as the same sender", () => {
+  assert.equal(senderAddress("2001:db8:aa:bb:1:2:3:4"), "2001:db8:aa:bb::/64");
+  assert.equal(senderAddress("2001:DB8:AA:BB:ffff::9"), "2001:db8:aa:bb::/64");
+  assert.equal(senderAddress("2001:db8::1"), "2001:db8:0:0::/64");
+  assert.equal(senderAddress("2001:0db8:0000:00bb::"), "2001:db8:0:bb::/64");
+  assert.equal(senderAddress("::1"), "0:0:0:0::/64");
+  assert.equal(senderAddress("203.0.113.7"), "203.0.113.7");
+  assert.equal(senderAddress("::ffff:203.0.113.7"), "203.0.113.7");
 });

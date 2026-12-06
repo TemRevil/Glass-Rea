@@ -2,7 +2,7 @@
  * Glass-Rea's survey. POST /answers with the JSON from Settings > About > Send feedback; answers are kept in D1
  * (migrations/). Nothing that names the sender is kept: the address only feeds a salted, daily hash for the limit.
  */
-import { BODY_MAX, limitRefusal, parseAnswer, senderKey } from "./answer.ts";
+import { BODY_MAX, PER_DAY, PER_SENDER_PER_DAY, limitRefusal, parseAnswer, senderAddress, senderKey } from "./answer.ts";
 
 interface Env {
   DB: D1Database;
@@ -61,22 +61,22 @@ export default {
 
     const now = new Date();
     const day = now.toISOString().slice(0, 10);
-    const sender = await senderKey(env.SENDER_SALT, request.headers.get("cf-connecting-ip") ?? "unknown", day);
+    const sender = await senderKey(env.SENDER_SALT, senderAddress(request.headers.get("cf-connecting-ip") ?? "unknown"), day);
     await forgetEarlierDays(env, day);
-    const mine = await env.DB.prepare("SELECT count FROM senders WHERE key = ?").bind(sender).first<number>("count");
-    const everyone = await env.DB.prepare("SELECT COUNT(*) AS n FROM answers WHERE created >= ?").bind(day).first<number>("n");
-    const refusal = limitRefusal(mine ?? 0, everyone ?? 0);
-    if (refusal) return reply(429, { error: refusal });
 
-    await env.DB.batch([
-      env.DB.prepare(
-        "INSERT INTO answers (created, version, channel, more_languages, languages, other_language, more_asks, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      ).bind(now.toISOString(), answer.version, answer.channel, answer.moreLanguages === null ? null : answer.moreLanguages ? 1 : 0,
-        answer.languages.join(","), answer.otherLanguage, answer.moreAsks === null ? null : answer.moreAsks ? 1 : 0, answer.notes),
-      env.DB.prepare(
-        "INSERT INTO senders (key, day, count) VALUES (?, ?, 1) ON CONFLICT (key) DO UPDATE SET count = count + 1",
-      ).bind(sender, day),
-    ]);
+    // Each check and its write are one statement, so answers sent at the same moment can't all slip under a limit.
+    const counted = await env.DB.prepare(
+      "INSERT INTO senders (key, day, count) VALUES (?, ?, 1) ON CONFLICT (key) DO UPDATE SET count = count + 1 WHERE count < ? RETURNING count",
+    ).bind(sender, day, PER_SENDER_PER_DAY).first<number>("count");
+    if (counted === null) return reply(429, { error: limitRefusal(PER_SENDER_PER_DAY, 0) });
+
+    const kept = await env.DB.prepare(
+      "INSERT INTO answers (created, version, channel, more_languages, languages, other_language, more_asks, notes) " +
+      "SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM answers WHERE created >= ?) < ?",
+    ).bind(now.toISOString(), answer.version, answer.channel, answer.moreLanguages === null ? null : answer.moreLanguages ? 1 : 0,
+      answer.languages.join(","), answer.otherLanguage, answer.moreAsks === null ? null : answer.moreAsks ? 1 : 0, answer.notes,
+      day, PER_DAY).run();
+    if (!kept.meta.changes) return reply(429, { error: limitRefusal(0, PER_DAY) });
     return reply(201, { ok: true });
   },
 
