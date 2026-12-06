@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.14
 
 - The rating and survey bars show 5 seconds after you open the window, instead of waiting two minutes for a page to be clicked, since the window is often open only for a moment. The rating bar comes from the third day you use the app, once a day until you rate it or choose Don't ask again.
 
