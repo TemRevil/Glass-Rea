@@ -21,7 +21,7 @@ public sealed class FirewallManager(Database db, Permissions permissions, ILogge
     private const int DirIn = 1, DirOut = 2, ActionBlock = 0, ActionAllow = 1, AnyProtocol = 256, Udp = 17, AllProfiles = 0x7FFFFFFF, PrivateAndDomain = 1 | 2;
     private readonly Lock _gate = new();
     private HashSet<long> _blocked = [];
-    private long _syncedAt = long.MinValue;
+    private long _syncedAt = -1;
     private WfpBlocker? _engine;
     // The Store copy's blocks on programs that aren't there right now, tried again every 30 seconds until they are.
     private readonly Dictionary<long, (string Key, string Path, string? Service, string Name)> _waiting = [];
@@ -41,7 +41,7 @@ public sealed class FirewallManager(Database db, Permissions permissions, ILogge
     {
         lock (_gate)
         {
-            if (!Packaging.IsPackaged && Environment.TickCount64 - _syncedAt > 300_000) Sync();
+            if (!Packaging.IsPackaged && (_syncedAt < 0 || Environment.TickCount64 - _syncedAt > 300_000)) Sync();
             return [.. _blocked];
         }
     }
