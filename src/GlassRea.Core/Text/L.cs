@@ -25,11 +25,11 @@ public static class L
     }
 
     /// <summary>
-    /// The language for Windows' preferred display languages, first first: Chinese for any Chinese (Simplified is
-    /// what there is, and reads better than English for Traditional readers too), English otherwise.
+    /// The language for Windows' display language (such as "zh-TW"): Chinese for any Chinese (Simplified is what there
+    /// is, and reads better than English for Traditional readers too), English otherwise.
     /// </summary>
-    public static string ForWindows(IEnumerable<string> preferred) =>
-        preferred.FirstOrDefault() is { } first && first.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? Chinese : English;
+    public static string ForWindows(string? windows) =>
+        windows is not null && windows.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? Chinese : English;
 
     public static string T(string english) => _words.TryGetValue(english, out var words) ? words : english;
 

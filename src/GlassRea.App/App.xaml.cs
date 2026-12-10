@@ -45,7 +45,7 @@ public partial class App : Application
         Appearance.Load();
         Appearance.Prime();
         Preferences.Load();
-        L.Use(Preferences.State.Language ?? L.ForWindows([Program.WindowsLanguage]));
+        L.Use(Preferences.State.Language ?? L.ForWindows(Program.WindowsLanguage));
         _tray = new Tray(IconPath, () => _ui.TryEnqueue(() => ShowWindow()), () => _ui.TryEnqueue(() => ShowWindow("alerts")), () => _ui.TryEnqueue(Exit));
         _ = ListenForShowRequests(_stop.Token);
         _ = WatchAlerts(_stop.Token);

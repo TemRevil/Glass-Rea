@@ -182,7 +182,7 @@ public sealed partial class LanguageTests : IDisposable
     [InlineData("en-US", L.English)]
     [InlineData("fr-FR", L.English)]
     [InlineData("", L.English)]
-    public void WindowsLanguagePicksOne(string windows, string expected) => Assert.Equal(expected, L.ForWindows([windows]));
+    public void WindowsLanguagePicksOne(string windows, string expected) => Assert.Equal(expected, L.ForWindows(windows));
 
     [Fact]
     public void ChineseWordsDatesAndDays()

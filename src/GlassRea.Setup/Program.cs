@@ -22,7 +22,7 @@ public static class Program
     private static void Main(string[] args)
     {
         // Windows' display language, read before the invariant culture below replaces it.
-        L.Use(L.ForWindows([CultureInfo.CurrentUICulture.Name]));
+        L.Use(L.ForWindows(CultureInfo.CurrentUICulture.Name));
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
