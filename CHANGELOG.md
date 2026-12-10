@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.15
 
 - Glass-Rea is in Simplified Chinese as well as English: every page, alert, notification, the survey and setup. It follows Windows' display language (any Chinese gets Chinese), and Settings > General > Language picks English or 中文; Glass-Rea opens again in it. Alerts from earlier versions are worded in the chosen language too.
 
