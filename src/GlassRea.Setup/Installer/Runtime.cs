@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Setup.Installer;
 
@@ -24,7 +25,7 @@ public static partial class Runtime
         var file = Path.Combine(Path.GetTempPath(), $"dotnet-runtime-10-{Guid.NewGuid():N}.exe");
         try
         {
-            status.Report("Downloading .NET 10 from Microsoft");
+            status.Report(L.T("Downloading .NET 10 from Microsoft"));
             using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) })
             using (var response = await http.GetAsync(DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
             {
@@ -42,20 +43,20 @@ public static partial class Runtime
                     if (total > 0 && done - lastReport > 512 * 1024)
                     {
                         lastReport = done;
-                        status.Report($"Downloading .NET 10 from Microsoft, {done / 1048576} of {total / 1048576} MB");
+                        status.Report(L.F("Downloading .NET 10 from Microsoft, {0} of {1} MB", done / 1048576, total / 1048576));
                     }
                 }
             }
 
-            status.Report("Checking the download is signed by Microsoft");
-            if (!IsSignedByMicrosoft(file)) throw new SetupException("The .NET download isn't signed by Microsoft, so it wasn't run.");
+            status.Report(L.T("Checking the download is signed by Microsoft"));
+            if (!IsSignedByMicrosoft(file)) throw new SetupException(L.T("The .NET download isn't signed by Microsoft, so it wasn't run."));
 
-            status.Report("Installing .NET 10");
+            status.Report(L.T("Installing .NET 10"));
             using var p = Process.Start(new ProcessStartInfo(file, "/install /quiet /norestart") { UseShellExecute = false })!;
             await p.WaitForExitAsync(ct);
             Log.Write($".NET runtime installer exit code {p.ExitCode}");
-            if (p.ExitCode is not (0 or 3010 or 1641)) throw new SetupException($".NET 10 didn't install (code {p.ExitCode}).");
-            if (!IsInstalled()) throw new SetupException(".NET 10 reported success but isn't in Program Files.");
+            if (p.ExitCode is not (0 or 3010 or 1641)) throw new SetupException(L.F(".NET 10 didn't install (code {0}).", p.ExitCode));
+            if (!IsInstalled()) throw new SetupException(L.T(".NET 10 reported success but isn't in Program Files."));
         }
         finally
         {

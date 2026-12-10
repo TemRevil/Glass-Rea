@@ -3,6 +3,7 @@ using GlassRea.Core.Look;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GlassRea.Core.Alerts;
 
 namespace GlassRea.App.Pages;
 
@@ -30,14 +31,14 @@ public sealed partial class AlertsPage : UserControl, IPage
         _ => "",             // bell
     };
 
-    /// <summary>The alert's title, finished off when the program it names had no name.</summary>
-    public static string Title(AlertInfo a) =>
-        a.Title.TrimEnd().EndsWith(':') ? a.Title.TrimEnd() + " a program Windows didn't name" : a.Title;
-
     public async Task Refresh()
     {
         var alerts = await Service.Call<List<AlertInfo>>("alerts", afterId: 0);
-        var rows = alerts.OrderByDescending(a => a.Time).Select(a => new AlertRow(a.Id, Title(a), a.Body, Fmt.DateTime(a.Time), Glyph(a.Kind))).ToList();
+        var rows = alerts.OrderByDescending(a => a.Time).Select(a =>
+        {
+            var (title, body) = AlertText.Of(a);
+            return new AlertRow(a.Id, title, body, Fmt.DateTime(a.Time), Glyph(a.Kind));
+        }).ToList();
         _rows.Sync(rows);
         CountText.Text = rows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

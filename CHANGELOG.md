@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Glass-Rea is in Simplified Chinese as well as English: every page, alert, notification, the survey and setup. It follows Windows' display language (any Chinese gets Chinese), and Settings > General > Language picks English or 中文; Glass-Rea opens again in it. Alerts from earlier versions are worded in the chosen language too.
+
+- Proxy tools are counted like VPNs: V2Ray, Xray, sing-box, and Clash's mihomo (in Clash Verge, Clash Party, v2rayN and others) and FlClash are known out of the box, so the traffic they carry for other apps isn't counted twice, as a system proxy or in TUN mode. Settings > Data > VPNs and proxies lists the known ones (Clash's only where Windows' region is in Asia) and takes your own, with `*` for any part of a file name, such as `*proxy-core*`.
+
 ## 1.2.14
 
 - The rating and survey bars show 5 seconds after you open the window, instead of waiting two minutes for a page to be clicked, since the window is often open only for a moment. The rating bar comes from the third day you use the app, once a day until you rate it or choose Don't ask again.

@@ -58,7 +58,9 @@ public sealed record DeviceInfo(string Mac, string Ip, string? Name, bool Random
 /// <param name="Current">This PC is on it now.</param>
 public sealed record NetworkInfo(long Id, string Name, string? CustomName, string? Kind, long FirstSeen, long LastSeen, bool Current = false);
 
-public sealed record AlertInfo(long Id, long Time, string Kind, string Title, string Body);
+/// <param name="Args">What the alert was made from (<c>AlertText.Of</c>), so the app can word it in its own language;
+/// null for alerts from before 1.2.15, which show their English <paramref name="Title"/> and <paramref name="Body"/>.</param>
+public sealed record AlertInfo(long Id, long Time, string Kind, string Title, string Body, string[]? Args = null);
 
 /// <param name="NetworkPublic">Windows has the scanned network marked Public, so devices can't be heard saying their names.</param>
 /// <param name="Permissions">What the person has allowed the service to do; null from a service older than 1.2.8.</param>

@@ -43,8 +43,9 @@ public sealed class FlushService(UsageAccumulator usage, ProcessResolver resolve
     private void OnNewApp(AppIdentity app, long now)
     {
         if (!Settled(state.CaptureStartedAt, now) || !state.Flag(SettingKeys.AlertNewApp) || app == AppIdentity.System || app == AppIdentity.Unknown) return;
-        var (title, body) = AlertText.NewApp(app.Name, app.Path ?? app.Key);
-        db.AddAlert("new_app", title, body, now);
+        var args = AlertText.NewAppArgs(app.Name, app.Path ?? app.Key);
+        var (title, body) = AlertText.Of("new_app", args);
+        db.AddAlert("new_app", title, body, now, args);
     }
 
     /// <summary>

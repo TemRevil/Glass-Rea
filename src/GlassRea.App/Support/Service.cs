@@ -1,5 +1,6 @@
 using System.Globalization;
 using GlassRea.Core.Protocol;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Support;
 
@@ -58,16 +59,16 @@ public static class Fmt
 
     public static string Rate(long bytesPerSec) => bytesPerSec <= 0 ? "0 B/s" : Bytes(bytesPerSec) + "/s";
 
-    public static string Date(long unix) => DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime().ToString("d MMM yyyy", Inv);
+    public static string Date(long unix) => L.Date(DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime(), "d MMM yyyy");
 
-    public static string DateTime(long unix) => DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime().ToString("d MMM yyyy, HH:mm", Inv);
+    public static string DateTime(long unix) => L.Date(DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime(), "d MMM yyyy, HH:mm");
 
     public static string Ago(long unix)
     {
         var d = DateTimeOffset.UtcNow - DateTimeOffset.FromUnixTimeSeconds(unix);
-        if (d.TotalMinutes < 1) return "just now";
-        if (d.TotalHours < 1) return $"{(int)d.TotalMinutes} min ago";
-        if (d.TotalDays < 1) return $"{(int)d.TotalHours} h ago";
+        if (d.TotalMinutes < 1) return L.T("just now");
+        if (d.TotalHours < 1) return L.F("{0} min ago", (int)d.TotalMinutes);
+        if (d.TotalDays < 1) return L.F("{0} h ago", (int)d.TotalHours);
         return Date(unix);
     }
 
@@ -116,8 +117,8 @@ public static class Networks
     public static string On => Selected switch
     {
         null => "",
-        NetworkLabel.Unknown => " on an unknown network",
-        var id => " on " + (Known.FirstOrDefault(n => n.Id == id) is { } n ? NetworkLabel.For(n) : "this network"),
+        NetworkLabel.Unknown => L.T(" on an unknown network"),
+        var id => Known.FirstOrDefault(n => n.Id == id) is { } n ? L.F(" on {0}", NetworkLabel.For(n)) : L.T(" on this network"),
     };
 }
 
@@ -147,23 +148,22 @@ public static class Periods
     /// <summary>[from, to) in unix seconds for the period containing <paramref name="anchor"/>, in local time.</summary>
     public static (long From, long To, string Label) Range(Kind kind, DateTime anchor)
     {
-        var inv = CultureInfo.InvariantCulture;
         DateTime start, end;
         string label;
         switch (kind)
         {
             case Kind.Day:
                 start = anchor.Date; end = start.AddDays(1);
-                label = start == System.DateTime.Today ? "Today, " + start.ToString("dddd d MMMM", inv) : start.ToString("dddd, d MMM yyyy", inv);
+                label = start == System.DateTime.Today ? L.F("Today, {0}", L.Date(start, "dddd d MMMM")) : L.Date(start, "dddd, d MMM yyyy");
                 break;
             case Kind.Week:
                 (start, end) = Core.Usage.Cycle.Week(anchor, WeekStart);
-                label = $"{start.ToString("d MMM", inv)} - {end.AddDays(-1).ToString("d MMM yyyy", inv)}";
+                label = $"{L.Date(start, "d MMM")} - {L.Date(end.AddDays(-1), "d MMM yyyy")}";
                 break;
             default:
                 (start, end) = Core.Usage.Cycle.Month(anchor, MonthDay);
-                label = MonthDay == 1 ? start.ToString("MMMM yyyy", inv)
-                    : $"{start.ToString("d MMM", inv)} - {end.AddDays(-1).ToString("d MMM yyyy", inv)}";
+                label = MonthDay == 1 ? L.Date(start, "MMMM yyyy")
+                    : $"{L.Date(start, "d MMM")} - {L.Date(end.AddDays(-1), "d MMM yyyy")}";
                 break;
         }
         return (new DateTimeOffset(start).ToUnixTimeSeconds(), new DateTimeOffset(end).ToUnixTimeSeconds(), label);

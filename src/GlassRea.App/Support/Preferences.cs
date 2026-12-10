@@ -41,6 +41,8 @@ public sealed class PreferencesState
     /// answered. Kept for asks to come; the rating bar doesn't read it.
     /// </summary>
     public bool? WantsAsks { get; set; }
+    /// <summary>The language chosen in Settings > General (<c>Core/Text/L.cs</c>); null to follow Windows.</summary>
+    public string? Language { get; set; }
 }
 
 public static class Preferences

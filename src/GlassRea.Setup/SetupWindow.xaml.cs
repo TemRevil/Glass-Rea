@@ -15,6 +15,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.Graphics;
 using Windows.UI.ViewManagement;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Setup;
 
@@ -62,9 +63,9 @@ public sealed partial class SetupWindow : Window
         Appearance.Changed += UpdateGlow;
         UpdateGlow();
 
-        VersionText.Text = $"Version {Paths.Version}";
+        VersionText.Text = L.F("Version {0}", Paths.Version);
         InstallPathText.Text = Paths.InstallDir;
-        KeepText.Text = $"It stays in {Paths.DataDir}, so installing again picks up where you left off.";
+        KeepText.Text = L.F("It stays in {0}, so installing again picks up where you left off.", Paths.DataDir);
         PrepareWelcome();
 
         Root.Loaded += (_, _) =>
@@ -81,40 +82,42 @@ public sealed partial class SetupWindow : Window
     {
         if (_installed is null)
         {
-            WelcomeTitle.Text = "Install Glass-Rea";
-            InstallButton.Content = "Install";
+            WelcomeTitle.Text = L.T("Install Glass-Rea");
+            InstallButton.Content = L.T("Install");
         }
         else if (_installed == Paths.Version)
         {
-            WelcomeTitle.Text = "Reinstall Glass-Rea";
-            WelcomeBody.Text = $"Version {_installed} is already installed. Installing it again repairs it; your history and settings stay as they are.";
-            InstallButton.Content = "Reinstall";
+            WelcomeTitle.Text = L.T("Reinstall Glass-Rea");
+            WelcomeBody.Text = L.F("Version {0} is already installed. Installing it again repairs it; your history and settings stay as they are.", _installed);
+            InstallButton.Content = L.T("Reinstall");
         }
         else
         {
-            WelcomeTitle.Text = "Update Glass-Rea";
-            WelcomeBody.Text = $"Updates {(_installed.Length > 0 ? $"version {_installed}" : "the installed copy")} to {Paths.Version}. Your history and settings stay as they are.";
-            InstallButton.Content = "Update";
+            WelcomeTitle.Text = L.T("Update Glass-Rea");
+            WelcomeBody.Text = _installed.Length > 0
+                ? L.F("Updates version {0} to {1}. Your history and settings stay as they are.", _installed, Paths.Version)
+                : L.F("Updates the installed copy to {0}. Your history and settings stay as they are.", Paths.Version);
+            InstallButton.Content = L.T("Update");
         }
         StartToggle.IsOn = (_installed is null && !_legacy) || Integration.StartsWithWindows() || Legacy.StartedWithWindows();
         if (_installed is null && _legacy)
         {
-            WelcomeTitle.Text = "Update to Glass-Rea";
-            WelcomeBody.Text = "Glasswire REA is now called Glass-Rea. This replaces the old copy and brings your history, settings and firewall blocks with it.";
-            InstallButton.Content = "Update";
+            WelcomeTitle.Text = L.T("Update to Glass-Rea");
+            WelcomeBody.Text = L.T("Glasswire REA is now called Glass-Rea. This replaces the old copy and brings your history, settings and firewall blocks with it.");
+            InstallButton.Content = L.T("Update");
         }
         RuntimeText.Text = Runtime.IsInstalled()
-            ? "Already on this PC"
-            : "Not on this PC yet. Setup downloads it from Microsoft (about 30 MB) and checks it's signed by Microsoft before running it.";
+            ? L.T("Already on this PC")
+            : L.T("Not on this PC yet. Setup downloads it from Microsoft (about 30 MB) and checks it's signed by Microsoft before running it.");
         if (ServiceSetup.Exists(Paths.StoreServiceName))
         {
-            WelcomeTitle.Text = "Glass-Rea is already installed";
-            WelcomeBody.Text = "The Microsoft Store copy of Glass-Rea is on this PC, and the Store keeps it up to date. Setup doesn't install a second copy beside it.";
+            WelcomeTitle.Text = L.T("Glass-Rea is already installed");
+            WelcomeBody.Text = L.T("The Microsoft Store copy of Glass-Rea is on this PC, and the Store keeps it up to date. Setup doesn't install a second copy beside it.");
             InstallButton.IsEnabled = false;
         }
         if (!Engine.HasPayload)
         {
-            WelcomeBody.Text = "This copy of setup was built without the program files, so it can't install. Build it with scripts\\build-setup.ps1.";
+            WelcomeBody.Text = L.T("This copy of setup was built without the program files, so it can't install. Build it with scripts\\build-setup.ps1.");
             InstallButton.IsEnabled = false;
         }
     }
@@ -125,12 +128,12 @@ public sealed partial class SetupWindow : Window
     {
         var start = StartToggle.IsOn;
         var fresh = _installed is null && !_legacy;
-        var verb = fresh ? "Installing" : _installed == Paths.Version ? "Reinstalling" : "Updating";
+        var verb = L.T(fresh ? "Installing" : _installed == Paths.Version ? "Reinstalling" : "Updating");
         ChangeFolderButton.IsEnabled = false;
         Run(verb, () => Engine.Install(start, _previousDir), () =>
         {
-            DoneTitle.Text = fresh ? "Glass-Rea is ready" : "Glass-Rea is up to date";
-            DoneBody.Text = "It's recording now, even with its window closed. You'll find it in Start and in the tray.";
+            DoneTitle.Text = L.T(fresh ? "Glass-Rea is ready" : "Glass-Rea is up to date");
+            DoneBody.Text = L.T("It's recording now, even with its window closed. You'll find it in Start and in the tray.");
             OpenAppCheck.Visibility = Visibility.Visible;
         });
     }
@@ -138,12 +141,12 @@ public sealed partial class SetupWindow : Window
     private void OnRemove(object sender, RoutedEventArgs e)
     {
         var keep = KeepToggle.IsOn;
-        Run("Removing", () => Engine.Uninstall(keep), () =>
+        Run(L.T("Removing"), () => Engine.Uninstall(keep), () =>
         {
-            DoneTitle.Text = "Glass-Rea is removed";
+            DoneTitle.Text = L.T("Glass-Rea is removed");
             DoneBody.Text = keep
-                ? $"Your history is still in {Paths.DataDir}. Install again any time to pick up where you left off."
-                : "Your history was deleted as well.";
+                ? L.F("Your history is still in {0}. Install again any time to pick up where you left off.", Paths.DataDir)
+                : L.T("Your history was deleted as well.");
             OpenAppCheck.IsChecked = false;
             OpenAppCheck.Visibility = Visibility.Collapsed;
         });
@@ -156,7 +159,7 @@ public sealed partial class SetupWindow : Window
 
     private void OnChangeFolder(object sender, RoutedEventArgs e)
     {
-        var picked = FolderDialog.Pick(WinRT.Interop.WindowNative.GetWindowHandle(this), "Choose where to install Glass-Rea",
+        var picked = FolderDialog.Pick(WinRT.Interop.WindowNative.GetWindowHandle(this), L.T("Choose where to install Glass-Rea"),
             System.IO.Path.GetDirectoryName(Paths.InstallDir) ?? Paths.InstallDir);
         if (picked is null) return;
         var dir = Paths.ChooseInstallDir(picked, out var problem);
@@ -236,11 +239,11 @@ public sealed partial class SetupWindow : Window
                 rows[i].SetFailed();
                 _work = null;
                 ChangeFolderButton.IsEnabled = true;
-                ErrorTitle.Text = _mode == SetupMode.Install ? "Setup couldn't finish" : "Glass-Rea couldn't be fully removed";
+                ErrorTitle.Text = L.T(_mode == SetupMode.Install ? "Setup couldn't finish" : "Glass-Rea couldn't be fully removed");
                 var reason = ex;
                 while (reason.InnerException is not null) reason = reason.InnerException;
-                ErrorText.Text = ex is SetupException ? ex.Message : $"{step.Title} didn't work. Windows said: {reason.Message}";
-                ErrorLog.Text = $"Full details are in {Log.FilePath}";
+                ErrorText.Text = ex is SetupException ? ex.Message : L.F("{0} didn't work. Windows said: {1}", step.Title, reason.Message);
+                ErrorLog.Text = L.F("Full details are in {0}", Log.FilePath);
                 await Task.Delay(_animate ? 700 : 0);
                 Show(ErrorPage);
                 return;

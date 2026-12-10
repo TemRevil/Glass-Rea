@@ -44,6 +44,8 @@
     <Compile Include="..\GlassRea.App\Support\Appearance.cs" Link="Shared\Appearance.cs" />
     <Compile Include="..\GlassRea.App\Controls\LogoMark.cs" Link="Shared\LogoMark.cs" />
     <Compile Include="..\GlassRea.Core\Look\LiquidGlass.cs" Link="Shared\LiquidGlass.cs" />
+    <Compile Include="..\GlassRea.Core\Text\L.cs" Link="Shared\L.cs" />
+    <EmbeddedResource Include="..\GlassRea.Core\Text\zh-Hans.json" LogicalName="words-zh-Hans.json" />
     <Content Include="..\GlassRea.App\Assets\app.ico" Link="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" Condition="Exists('$(PayloadZip)') And '$(Uninstaller)' != 'true'" />
   </ItemGroup>

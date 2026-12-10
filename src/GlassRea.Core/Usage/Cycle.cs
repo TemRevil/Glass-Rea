@@ -47,7 +47,4 @@ public static class Cycle
         var start = anchor.Date.AddDays(-(((int)anchor.DayOfWeek - (int)first + 7) % 7));
         return (start, start.AddDays(7));
     }
-
-    /// <summary>"1st", "2nd", "23rd", "31st".</summary>
-    public static string Ordinal(int day) => day + (day % 100 is 11 or 12 or 13 ? "th" : (day % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
 }

@@ -2,6 +2,7 @@
     x:Class="GlassRea.App.Pages.FirewallPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:GlassRea.App.Support"
     xmlns:c="using:GlassRea.App.Controls"
     xmlns:p="using:GlassRea.App.Pages">
 
@@ -12,10 +13,10 @@
             <Grid ColumnSpacing="20">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Spacing="2" VerticalAlignment="Center">
-                    <TextBlock Text="Block an app's internet" Style="{StaticResource PageTitle}" />
-                    <TextBlock x:Name="Summary" Style="{StaticResource Caption}" Text="Turn an app off to block it in Windows Firewall. It keeps working offline; turn it back on any time." />
+                    <TextBlock Text="{l:Tr Text=&quot;Block an app's internet&quot;}" Style="{StaticResource PageTitle}" />
+                    <TextBlock x:Name="Summary" Style="{StaticResource Caption}" Text="{l:Tr Text='Turn an app off to block it in Windows Firewall. It keeps working offline; turn it back on any time.'}" />
                 </StackPanel>
-                <AutoSuggestBox x:Name="Search" Grid.Column="1" Width="280" PlaceholderText="Find an app" QueryIcon="Find" TextChanged="OnSearch" VerticalAlignment="Center" />
+                <AutoSuggestBox x:Name="Search" Grid.Column="1" Width="280" PlaceholderText="{l:Tr Text='Find an app'}" QueryIcon="Find" TextChanged="OnSearch" VerticalAlignment="Center" />
             </Grid>
         </Border>
 
@@ -42,7 +43,7 @@
                                 </StackPanel>
                                 <TextBlock Grid.Column="2" Text="{x:Bind Row.Total, Mode=OneWay}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 <ToggleSwitch Grid.Column="3" IsOn="{x:Bind Row.Allowed, Mode=OneWay}" IsEnabled="{x:Bind Row.CanBlock, Mode=OneWay}" Toggled="OnToggle"
-                                              OnContent="Online" OffContent="Blocked" MinWidth="0" Margin="12,0,0,0" />
+                                              OnContent="{l:Tr Text='Online'}" OffContent="{l:Tr Text='Blocked'}" MinWidth="0" Margin="12,0,0,0" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>

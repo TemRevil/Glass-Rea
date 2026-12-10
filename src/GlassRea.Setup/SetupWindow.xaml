@@ -2,8 +2,9 @@
     x:Class="GlassRea.Setup.SetupWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:GlassRea.Setup"
     xmlns:c="using:GlassRea.App.Controls"
-    Title="Glass-Rea Setup">
+    Title="{l:Tr Text='Glass-Rea Setup'}">
 
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
@@ -17,7 +18,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <c:LogoMark Width="16" Height="16" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Text="Glass-Rea Setup" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{l:Tr Text='Glass-Rea Setup'}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
         </Grid>
 
         <Grid Grid.Row="1" Padding="16,4,16,16" ColumnSpacing="16">
@@ -47,10 +48,10 @@
                 </Grid>
                 <StackPanel x:Name="Names" Grid.Row="1" Spacing="6" Margin="0,4,0,0">
                     <TextBlock Text="Glass-Rea" FontFamily="Segoe UI Variable Display" FontSize="28" FontWeight="SemiBold" />
-                    <TextBlock Text="See what every app does with your internet." Style="{StaticResource Body}" MaxWidth="230" HorizontalAlignment="Left" />
+                    <TextBlock Text="{l:Tr Text='See what every app does with your internet.'}" Style="{StaticResource Body}" MaxWidth="230" HorizontalAlignment="Left" />
                 </StackPanel>
                 <StackPanel x:Name="Signature" Grid.Row="3" Spacing="2">
-                    <TextBlock Text="Made by Tem Revil" FontFamily="Segoe UI Variable Display" FontStyle="Italic" FontWeight="SemiBold" FontSize="15" />
+                    <TextBlock Text="{l:Tr Text='Made by Tem Revil'}" FontFamily="Segoe UI Variable Display" FontStyle="Italic" FontWeight="SemiBold" FontSize="15" />
                     <TextBlock x:Name="VersionText" Style="{StaticResource Caption}" />
                 </StackPanel>
             </Grid>
@@ -66,9 +67,9 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="WelcomeTitle" Style="{StaticResource Heading}" Text="Install Glass-Rea" />
+                        <TextBlock x:Name="WelcomeTitle" Style="{StaticResource Heading}" Text="{l:Tr Text='Install Glass-Rea'}" />
                         <TextBlock x:Name="WelcomeBody" Grid.Row="1" Style="{StaticResource Body}"
-                                   Text="It records how much each app uses the internet, even while its window is closed, and lets you cut any app off with one switch." />
+                                   Text="{l:Tr Text='It records how much each app uses the internet, even while its window is closed, and lets you cut any app off with one switch.'}" />
                         <StackPanel Grid.Row="2" Spacing="8" Margin="0,18,0,0">
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
@@ -77,11 +78,11 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Start with Windows" />
-                                        <TextBlock Text="Opens quietly in the tray when you sign in" Style="{StaticResource Caption}" />
+                                        <TextBlock Text="{l:Tr Text='Start with Windows'}" />
+                                        <TextBlock Text="{l:Tr Text='Opens quietly in the tray when you sign in'}" Style="{StaticResource Caption}" />
                                     </StackPanel>
                                     <ToggleSwitch x:Name="StartToggle" Grid.Column="1" IsOn="True" OnContent="" OffContent="" MinWidth="0"
-                                                  AutomationProperties.Name="Start with Windows" />
+                                                  AutomationProperties.Name="{l:Tr Text='Start with Windows'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
@@ -91,12 +92,12 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Installs to" />
+                                        <TextBlock Text="{l:Tr Text='Installs to'}" />
                                         <TextBlock x:Name="InstallPathText" Style="{StaticResource Caption}" IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" />
                                         <TextBlock x:Name="InstallPathProblem" Style="{StaticResource Caption}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="Collapsed" />
                                     </StackPanel>
-                                    <Button x:Name="ChangeFolderButton" Grid.Column="1" Content="Change" Style="{StaticResource FooterButton}" VerticalAlignment="Center" Click="OnChangeFolder"
-                                            AutomationProperties.Name="Change install folder" />
+                                    <Button x:Name="ChangeFolderButton" Grid.Column="1" Content="{l:Tr Text='Change'}" Style="{StaticResource FooterButton}" VerticalAlignment="Center" Click="OnChangeFolder"
+                                            AutomationProperties.Name="{l:Tr Text='Change install folder'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
@@ -105,11 +106,11 @@
                                     <TextBlock x:Name="RuntimeText" Style="{StaticResource Caption}" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Style="{StaticResource Caption}" Margin="2,2,0,0">What it records never leaves your PC. <Hyperlink Click="OnPrivacy">Privacy policy</Hyperlink></TextBlock>
+                            <TextBlock Style="{StaticResource Caption}" Margin="2,2,0,0"><Run Text="{l:Tr Text='What it records never leaves your PC.'}" /> <Hyperlink Click="OnPrivacy"><Run Text="{l:Tr Text='Privacy policy'}" /></Hyperlink></TextBlock>
                         </StackPanel>
                         <StackPanel Grid.Row="3" Style="{StaticResource Footer}" Margin="0,16,0,0">
-                            <Button Content="Cancel" Style="{StaticResource FooterButton}" Click="OnClose" />
-                            <Button x:Name="InstallButton" Content="Install" Style="{StaticResource PrimaryButton}" Click="OnInstall" />
+                            <Button Content="{l:Tr Text='Cancel'}" Style="{StaticResource FooterButton}" Click="OnClose" />
+                            <Button x:Name="InstallButton" Content="{l:Tr Text='Install'}" Style="{StaticResource PrimaryButton}" Click="OnInstall" />
                         </StackPanel>
                     </Grid>
 
@@ -121,9 +122,9 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource Heading}" Text="Remove Glass-Rea" />
+                        <TextBlock Style="{StaticResource Heading}" Text="{l:Tr Text='Remove Glass-Rea'}" />
                         <TextBlock Grid.Row="1" Style="{StaticResource Body}"
-                                   Text="This removes the app, its recording service, and every firewall block it made, so no app stays cut off." />
+                                   Text="{l:Tr Text='This removes the app, its recording service, and every firewall block it made, so no app stays cut off.'}" />
                         <StackPanel Grid.Row="2" Spacing="8" Margin="0,18,0,0">
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
@@ -132,17 +133,17 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Keep my usage history" />
+                                        <TextBlock Text="{l:Tr Text='Keep my usage history'}" />
                                         <TextBlock x:Name="KeepText" Style="{StaticResource Caption}" />
                                     </StackPanel>
                                     <ToggleSwitch x:Name="KeepToggle" Grid.Column="1" IsOn="True" OnContent="" OffContent="" MinWidth="0"
-                                                  AutomationProperties.Name="Keep my usage history" />
+                                                  AutomationProperties.Name="{l:Tr Text='Keep my usage history'}" />
                                 </Grid>
                             </Border>
                         </StackPanel>
                         <StackPanel Grid.Row="3" Style="{StaticResource Footer}" Margin="0,16,0,0">
-                            <Button Content="Cancel" Style="{StaticResource FooterButton}" Click="OnClose" />
-                            <Button Content="Remove" Style="{StaticResource PrimaryButton}" Click="OnRemove" />
+                            <Button Content="{l:Tr Text='Cancel'}" Style="{StaticResource FooterButton}" Click="OnClose" />
+                            <Button Content="{l:Tr Text='Remove'}" Style="{StaticResource PrimaryButton}" Click="OnRemove" />
                         </StackPanel>
                     </Grid>
 
@@ -154,7 +155,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="ProgressTitle" Style="{StaticResource Heading}" Text="Installing" />
+                        <TextBlock x:Name="ProgressTitle" Style="{StaticResource Heading}" Text="{l:Tr Text='Installing'}" />
                         <TextBlock x:Name="ProgressStatus" Grid.Row="1" Style="{StaticResource Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                         <ProgressBar x:Name="Bar" Grid.Row="2" Maximum="1000" Margin="0,14,0,0" />
                         <StackPanel x:Name="StepList" Grid.Row="3" Spacing="4" Margin="0,22,0,0" />
@@ -174,14 +175,14 @@
                             <TextBlock x:Name="DoneTitle" Style="{StaticResource Heading}" />
                             <TextBlock x:Name="DoneBody" Style="{StaticResource Body}" />
                             <StackPanel x:Name="AfterOptions" Margin="0,10,0,0">
-                                <CheckBox x:Name="OpenAppCheck" Content="Open Glass-Rea now" IsChecked="True" />
-                                <CheckBox x:Name="OpenSiteCheck" IsChecked="True" AutomationProperties.Name="Visit temrevil.com">
-                                    <TextBlock>Visit <Run Text="temrevil.com" FontWeight="SemiBold" /></TextBlock>
+                                <CheckBox x:Name="OpenAppCheck" Content="{l:Tr Text='Open Glass-Rea now'}" IsChecked="True" />
+                                <CheckBox x:Name="OpenSiteCheck" IsChecked="True" AutomationProperties.Name="{l:Tr Text='Visit temrevil.com'}">
+                                    <TextBlock><Run Text="{l:Tr Text='Visit'}" /> <Run Text="temrevil.com" FontWeight="SemiBold" /></TextBlock>
                                 </CheckBox>
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Style="{StaticResource Footer}">
-                            <Button x:Name="FinishButton" Content="Finish" Style="{StaticResource PrimaryButton}" Click="OnFinish" />
+                            <Button x:Name="FinishButton" Content="{l:Tr Text='Finish'}" Style="{StaticResource PrimaryButton}" Click="OnFinish" />
                         </StackPanel>
                     </Grid>
 
@@ -197,8 +198,8 @@
                         <TextBlock x:Name="ErrorText" Grid.Row="1" Style="{StaticResource Body}" IsTextSelectionEnabled="True" />
                         <TextBlock x:Name="ErrorLog" Grid.Row="2" Style="{StaticResource Caption}" IsTextSelectionEnabled="True" Margin="0,10,0,0" />
                         <StackPanel Grid.Row="3" Style="{StaticResource Footer}">
-                            <Button Content="Close" Style="{StaticResource FooterButton}" Click="OnClose" />
-                            <Button Content="Try again" Style="{StaticResource PrimaryButton}" Click="OnRetry" />
+                            <Button Content="{l:Tr Text='Close'}" Style="{StaticResource FooterButton}" Click="OnClose" />
+                            <Button Content="{l:Tr Text='Try again'}" Style="{StaticResource PrimaryButton}" Click="OnRetry" />
                         </StackPanel>
                     </Grid>
                 </Grid>

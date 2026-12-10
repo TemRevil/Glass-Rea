@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using Microsoft.Win32;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Setup.Installer;
 
@@ -44,7 +45,7 @@ public static class ServiceSetup
         if (sc.Status is ServiceControllerStatus.Running) return;
         sc.Start();
         try { sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(30)); }
-        catch (System.ServiceProcess.TimeoutException) { throw new SetupException("The recording service didn't start within 30 seconds. Windows' Event Viewer, under Application, has the reason."); }
+        catch (System.ServiceProcess.TimeoutException) { throw new SetupException(L.T("The recording service didn't start within 30 seconds. Windows' Event Viewer, under Application, has the reason.")); }
     }
 
     public static void Delete()
@@ -61,7 +62,7 @@ public static class ServiceSetup
     private static void Sc(params string[] args)
     {
         var (code, output) = Run("sc.exe", args);
-        if (code != 0) throw new SetupException($"Windows refused to {args[0]} the service: {output.Trim()}");
+        if (code != 0) throw new SetupException(L.F("Windows refused to {0} the service: {1}", args[0], output.Trim()));
     }
 
     public static (int Code, string Output) Run(string exe, params string[] args)
@@ -161,7 +162,7 @@ public static class Integration
         var link = (IShellLinkW)new ShellLink();
         link.SetPath(Paths.AppExe);
         link.SetWorkingDirectory(Paths.AppDir);
-        link.SetDescription("See what every app does with your internet");
+        link.SetDescription(L.T("See what every app does with your internet"));
         link.SetIconLocation(Paths.AppExe, 0);
         ((IPersistFile)link).Save(Paths.StartMenuShortcut, true);
     }
@@ -214,7 +215,7 @@ public static class FirewallCleanup
 {
     public static int RemoveAll()
     {
-        var type = Type.GetTypeFromProgID("HNetCfg.FwPolicy2") ?? throw new SetupException("Windows Firewall isn't available.");
+        var type = Type.GetTypeFromProgID("HNetCfg.FwPolicy2") ?? throw new SetupException(L.T("Windows Firewall isn't available."));
         dynamic policy = Activator.CreateInstance(type)!;
         var names = new List<string>();
         foreach (dynamic rule in policy.Rules)

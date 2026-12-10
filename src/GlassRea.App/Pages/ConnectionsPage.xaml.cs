@@ -5,6 +5,7 @@ using GlassRea.Core.Net;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Pages;
 
@@ -87,11 +88,11 @@ public sealed partial class ConnectionsPage : UserControl, IPage
         KUp.Text = Fmt.Bytes(app.Out);
         // A VPN carries the other apps' traffic, so it isn't in the apps' total; its share is of the connection.
         var total = app.IsTunnel ? _connectionTotal : _periodTotal;
-        KShareLabel.Text = app.IsTunnel ? "Share of your connection" : "Share of the period";
+        KShareLabel.Text = L.T(app.IsTunnel ? "Share of your connection" : "Share of the period");
         KShare.Text = total > 0 ? Fmt.Percent(Math.Min(1, (double)(app.In + app.Out) / total)) : app.IsTunnel ? "-" : "0%";
-        BlockButton.Content = app.Blocked ? "Allow internet" : "Block internet";
+        BlockButton.Content = L.T(app.Blocked ? "Allow internet" : "Block internet");
         BlockButton.IsEnabled = app.CanBlock;
-        ToolTipService.SetToolTip(BlockButton, app.CanBlock ? null : "This one has no program file of its own, so it can't be blocked separately.");
+        ToolTipService.SetToolTip(BlockButton, app.CanBlock ? null : L.T("This one has no program file of its own, so it can't be blocked separately."));
         if (animate && changed) foreach (var child in Detail.Children) Motion.Arrive(child, 0, rise: 6);
 
         var to = Math.Min(_period.To, DateTimeOffset.Now.ToUnixTimeSeconds());
@@ -110,7 +111,7 @@ public sealed partial class ConnectionsPage : UserControl, IPage
         _hosts.Sync(hosts.Select(h =>
         {
             var scope = ScopeOf(h);
-            var name = h.Name ?? (scope == Scope.Lan ? lan.GetValueOrDefault(h.Ip) ?? "Device on your network" : h.Ip);
+            var name = h.Name ?? (scope == Scope.Lan ? lan.GetValueOrDefault(h.Ip) ?? L.T("Device on your network") : h.Ip);
             return new HostRow(name, h.Ip, Fmt.Bytes(h.In), Fmt.Bytes(h.Out), Fmt.Ago(h.LastSeen));
         }).ToList());
         NoHosts.Visibility = hosts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -128,7 +129,7 @@ public sealed partial class ConnectionsPage : UserControl, IPage
         }
         catch (Exception ex)
         {
-            BlockError.Title = block ? $"Couldn't block {app.Name}" : $"Couldn't allow {app.Name}";
+            BlockError.Title = L.F(block ? "Couldn't block {0}" : "Couldn't allow {0}", app.Name);
             BlockError.Message = ex.Message;
             BlockError.IsOpen = true;
         }

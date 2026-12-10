@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Setup.Installer;
 
@@ -21,47 +22,47 @@ public static class Engine
         var moved = previousDir is not null && !string.Equals(Path.GetFullPath(previousDir), Path.GetFullPath(Paths.InstallDir), StringComparison.OrdinalIgnoreCase);
         var steps = new List<Step>
         {
-            new("Checking for .NET 10", async (status, ct) =>
+            new(L.T("Checking for .NET 10"), async (status, ct) =>
             {
-                if (Runtime.IsInstalled()) { status.Report("Already on this PC"); return; }
+                if (Runtime.IsInstalled()) { status.Report(L.T("Already on this PC")); return; }
                 await Runtime.InstallAsync(status, ct);
             }),
-            new("Closing Glass-Rea", (status, _) => Task.Run(() =>
+            new(L.T("Closing Glass-Rea"), (status, _) => Task.Run(() =>
             {
-                status.Report("Stopping the recording service");
+                status.Report(L.T("Stopping the recording service"));
                 ServiceSetup.Stop();
-                status.Report("Closing the app");
+                status.Report(L.T("Closing the app"));
                 AppProcess.CloseAll();
                 if (legacy) Legacy.Close();
             })),
         };
         if (legacy)
-            steps.Add(new("Bringing over your history", (status, _) => Task.Run(() =>
+            steps.Add(new(L.T("Bringing over your history"), (status, _) => Task.Run(() =>
             {
                 Legacy.MoveData(status);
                 var n = Legacy.RenameFirewallRules();
-                if (n > 0) status.Report(n == 1 ? "1 firewall block kept" : $"{n} firewall blocks kept");
+                if (n > 0) status.Report(n == 1 ? L.T("1 firewall block kept") : L.F("{0} firewall blocks kept", n));
             })));
-        steps.Add(new("Copying files", (status, ct) => Task.Run(() =>
+        steps.Add(new(L.T("Copying files"), (status, ct) => Task.Run(() =>
         {
             Folders.LockDown(Paths.InstallDir);
             CopyPayload(status, ct);
         }, ct)));
-        steps.Add(new("Setting up the recording service", (status, _) => Task.Run(() =>
+        steps.Add(new(L.T("Setting up the recording service"), (status, _) => Task.Run(() =>
         {
             ServiceSetup.Register();
-            status.Report("Starting it");
+            status.Report(L.T("Starting it"));
             ServiceSetup.Start();
         })));
-        steps.Add(new("Adding to Start and Installed apps", (status, _) => Task.Run(() =>
+        steps.Add(new(L.T("Adding to Start and Installed apps"), (status, _) => Task.Run(() =>
         {
-            if (!File.Exists(Paths.Uninstaller)) throw new SetupException("The program files inside setup have no uninstaller. Build it with scripts\\build-setup.ps1.");
+            if (!File.Exists(Paths.Uninstaller)) throw new SetupException(L.T("The program files inside setup have no uninstaller. Build it with scripts\\build-setup.ps1."));
             Integration.CreateStartMenuShortcut();
             Integration.SetStartWithWindows(startWithWindows);
             Integration.WriteUninstallEntry(Folders.Size(Paths.InstallDir));
         })));
         if (legacy || moved)
-            steps.Add(new("Cleaning up the old copy", (_, _) => Task.Run(() =>
+            steps.Add(new(L.T("Cleaning up the old copy"), (_, _) => Task.Run(() =>
             {
                 if (legacy) Legacy.Remove();
                 // Only a folder that really held Glass-Rea is deleted.
@@ -74,20 +75,20 @@ public static class Engine
     {
         var steps = new List<Step>
         {
-            new("Closing Glass-Rea", (status, _) => Task.Run(() =>
+            new(L.T("Closing Glass-Rea"), (status, _) => Task.Run(() =>
             {
-                status.Report("Stopping the recording service");
+                status.Report(L.T("Stopping the recording service"));
                 ServiceSetup.Stop();
-                status.Report("Closing the app");
+                status.Report(L.T("Closing the app"));
                 AppProcess.CloseAll();
             })),
-            new("Removing firewall blocks", (status, _) => Task.Run(() =>
+            new(L.T("Removing firewall blocks"), (status, _) => Task.Run(() =>
             {
                 var n = FirewallCleanup.RemoveAll();
-                status.Report(n switch { 0 => "No app was blocked", 1 => "1 block removed", _ => $"{n} blocks removed" });
+                status.Report(n switch { 0 => L.T("No app was blocked"), 1 => L.T("1 block removed"), _ => L.F("{0} blocks removed", n) });
             })),
-            new("Removing the recording service", (_, _) => Task.Run(ServiceSetup.Delete)),
-            new("Removing files", (_, _) => Task.Run(() =>
+            new(L.T("Removing the recording service"), (_, _) => Task.Run(ServiceSetup.Delete)),
+            new(L.T("Removing files"), (_, _) => Task.Run(() =>
             {
                 Integration.RemoveStartMenuShortcut();
                 Integration.SetStartWithWindows(false);
@@ -96,7 +97,7 @@ public static class Engine
             })),
         };
         if (!keepHistory)
-            steps.Add(new("Deleting your history", (_, _) => Task.Run(() =>
+            steps.Add(new(L.T("Deleting your history"), (_, _) => Task.Run(() =>
             {
                 Folders.Delete(Paths.DataDir);
                 Folders.Delete(Paths.UserDir);
@@ -107,7 +108,7 @@ public static class Engine
     private static void CopyPayload(IProgress<string> status, CancellationToken ct)
     {
         using var stream = typeof(Engine).Assembly.GetManifestResourceStream("payload.zip")
-            ?? throw new SetupException("This copy of setup has no program files inside. Build it with scripts\\build-setup.ps1.");
+            ?? throw new SetupException(L.T("This copy of setup has no program files inside. Build it with scripts\\build-setup.ps1."));
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
         // Replace whole folders so files a newer version dropped don't linger.
         Folders.Delete(Paths.AppDir);
@@ -118,10 +119,10 @@ public static class Engine
         {
             ct.ThrowIfCancellationRequested();
             var target = Path.GetFullPath(Path.Combine(Paths.InstallDir, files[i].FullName));
-            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new SetupException("The program files inside setup are damaged.");
+            if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new SetupException(L.T("The program files inside setup are damaged."));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             files[i].ExtractToFile(target, overwrite: true);
-            if (i % 25 == 0 || i == files.Count - 1) status.Report($"{i + 1} of {files.Count}");
+            if (i % 25 == 0 || i == files.Count - 1) status.Report(L.F("{0} of {1}", i + 1, files.Count));
         }
         Log.Write($"Copied {files.Count} files to {Paths.InstallDir}");
     }

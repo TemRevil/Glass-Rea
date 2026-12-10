@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using GlassRea.Core.Updates;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Support;
 
@@ -49,8 +50,8 @@ public static partial class Updater
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(20));
             var (status, release) = await Releases.FindLatest(Get, timeout.Token);
-            if (status is 403 or 429) throw new UpdateException("GitHub is limiting requests from this network for now. Try again in an hour.");
-            if (status is not (200 or 404)) throw new UpdateException($"GitHub answered {status}. Try again later.");
+            if (status is 403 or 429) throw new UpdateException(L.T("GitHub is limiting requests from this network for now. Try again in an hour."));
+            if (status is not (200 or 404)) throw new UpdateException(L.F("GitHub answered {0}. Try again later.", status));
             Available = release is not null && Releases.IsNewer(release, Current) ? release : null; // 404: nothing released yet
             LastChecked = DateTimeOffset.Now;
             Preferences.Update(p => p.LastUpdateCheck = LastChecked.Value.ToUnixTimeSeconds());
@@ -59,7 +60,7 @@ public static partial class Updater
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            throw new UpdateException("Couldn't reach GitHub. Check the internet connection and try again.");
+            throw new UpdateException(L.T("Couldn't reach GitHub. Check the internet connection and try again."));
         }
     }
 
@@ -83,7 +84,7 @@ public static partial class Updater
         try
         {
             using var response = await Http.GetAsync(release.SetupUrl, HttpCompletionOption.ResponseHeadersRead, ct);
-            if (!response.IsSuccessStatusCode) throw new UpdateException($"The download failed: GitHub answered {(int)response.StatusCode}.");
+            if (!response.IsSuccessStatusCode) throw new UpdateException(L.F("The download failed: GitHub answered {0}.", (int)response.StatusCode));
             await using (var source = await response.Content.ReadAsStreamAsync(ct))
             await using (var target = File.Create(part))
             {
@@ -93,7 +94,7 @@ public static partial class Updater
                 while ((read = await source.ReadAsync(buffer, ct)) > 0)
                 {
                     done += read;
-                    if (done > release.SetupSize) throw new UpdateException("The download was bigger than the release says. It was thrown away.");
+                    if (done > release.SetupSize) throw new UpdateException(L.T("The download was bigger than the release says. It was thrown away."));
                     await target.WriteAsync(buffer.AsMemory(0, read), ct);
                     progress.Report((double)done / release.SetupSize);
                 }
@@ -102,7 +103,7 @@ public static partial class Updater
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException && !ct.IsCancellationRequested)
         {
-            throw new UpdateException("The download stopped. Check the internet connection and try again.");
+            throw new UpdateException(L.T("The download stopped. Check the internet connection and try again."));
         }
         finally
         {
@@ -126,15 +127,15 @@ public static partial class Updater
         try { await Task.Run(() => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })); }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
-            throw new UpdateException("The update needs admin permission to install. Choose Install again and allow it.");
+            throw new UpdateException(L.T("The update needs admin permission to install. Choose Install again and allow it."));
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 4551)
         {
-            throw new UpdateException("Windows Smart App Control blocked the setup, because its certificate isn't one Windows knows. Open the release on GitHub and run the setup from there, or turn Smart App Control off.");
+            throw new UpdateException(L.T("Windows Smart App Control blocked the setup, because its certificate isn't one Windows knows. Open the release on GitHub and run the setup from there, or turn Smart App Control off."));
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
-            throw new UpdateException($"Windows couldn't start the setup: {ex.Message}");
+            throw new UpdateException(L.F("Windows couldn't start the setup: {0}", ex.Message));
         }
     }
 
@@ -184,19 +185,19 @@ public static partial class Updater
     /// <summary>Null when the file is the release's setup, signed by Glass-Rea's publisher; otherwise why it isn't.</summary>
     internal static string? Verify(string path, Release release)
     {
-        if (new FileInfo(path).Length != release.SetupSize) return "The download isn't the size the release says. It was thrown away.";
+        if (new FileInfo(path).Length != release.SetupSize) return L.T("The download isn't the size the release says. It was thrown away.");
         if (release.SetupSha256 is not { } expected)
-            return "GitHub has no record of this release's file to check the download against. It was thrown away; get the setup from the release page instead.";
+            return L.T("GitHub has no record of this release's file to check the download against. It was thrown away; get the setup from the release page instead.");
         using (var file = File.OpenRead(path))
         {
             if (!Convert.ToHexStringLower(SHA256.HashData(file)).Equals(expected, StringComparison.Ordinal))
-                return "The download doesn't match the file GitHub recorded for this release. It was thrown away.";
+                return L.T("The download doesn't match the file GitHub recorded for this release. It was thrown away.");
         }
         var trust = SignatureStatus(path);
-        if (trust is not (0 or Releases.UntrustedRoot)) return "The download isn't properly signed. It was thrown away.";
+        if (trust is not (0 or Releases.UntrustedRoot)) return L.T("The download isn't properly signed. It was thrown away.");
         var (thumbprint, name, organization) = Signer(path);
         if (!Releases.AcceptsSigner(trust, thumbprint, name, organization, FileVersionInfo.GetVersionInfo(path).ProductName))
-            return "The download isn't signed by Glass-Rea's publisher. It was thrown away.";
+            return L.T("The download isn't signed by Glass-Rea's publisher. It was thrown away.");
         return null;
     }
 

@@ -5,6 +5,8 @@ using GlassRea.Core.Look;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GlassRea.Core.Text;
+using GlassRea.Core.Alerts;
 
 namespace GlassRea.App.Pages;
 
@@ -40,13 +42,17 @@ public sealed partial class OverviewPage : UserControl, IPage
         var top = AppFaces.Merge(r.Apps).Select(m => m.App).Where(a => !a.IsTunnel).MaxBy(a => a.NetIn + a.NetOut);
         if (total == 0)
         {
-            HeadA.Text = $"Nothing has used the internet {phrase} yet.";
+            HeadA.Text = L.F("Nothing has used the internet {0} yet.", phrase);
             HeadTotal.Text = HeadB.Text = "";
         }
         else
         {
-            HeadA.Text = "You used ";
-            HeadB.Text = $" {phrase}." + (top is null ? "" : $" {AppFaces.For(top).Name} took {Fmt.Percent((double)(top.NetIn + top.NetOut) / total)} of it.");
+            // The amount is its own run, so the sentence is split where it goes: "You used | 3 GB | today."
+            var sentence = L.T("You used {0} {1}.");
+            var at = Math.Max(0, sentence.IndexOf("{0}", StringComparison.Ordinal));
+            HeadA.Text = string.Format(CultureInfo.InvariantCulture, sentence[..at], "", phrase);
+            HeadB.Text = L.Sentences(string.Format(CultureInfo.InvariantCulture, sentence[(at + 3)..], "", phrase),
+                top is null ? "" : L.F("{0} took {1} of it.", AppFaces.For(top).Name, Fmt.Percent((double)(top.NetIn + top.NetOut) / total)));
             if (!_counted) { _counted = true; Motion.CountUp(DispatcherQueue, total, Fmt.Bytes, s => HeadTotal.Text = s); }
             else HeadTotal.Text = Fmt.Bytes(total);
         }
@@ -54,19 +60,18 @@ public sealed partial class OverviewPage : UserControl, IPage
         var key = $"{_period.Kind}:{from}:{network}";
         Chart.SetBars(Bars.For(r, _period.Kind, _period.From, _period.To), animate: key != _shownKey);
         _shownKey = key;
-        DownText.Text = $"Download {Fmt.Bytes(r.NetIn)}";
-        UpText.Text = $"Upload {Fmt.Bytes(r.NetOut)}";
+        DownText.Text = L.F("Download {0}", Fmt.Bytes(r.NetIn));
+        UpText.Text = L.F("Upload {0}", Fmt.Bytes(r.NetOut));
         var tunnel = r.Apps.FirstOrDefault(a => a.IsTunnel && a.NetIn + a.NetOut > 0);
         TunnelText.Text = TunnelLine(r, tunnel);
         if (r.ImportedBefore > from)
         {
-            HistoryNote.Text = $"Before {Fmt.DateTime(r.ImportedBefore)} the figures come from the usage history Windows keeps, which records whole hours and counts local network traffic as internet.";
+            HistoryNote.Text = L.F("Before {0} the figures come from the usage history Windows keeps, which records whole hours and counts local network traffic as internet.", Fmt.DateTime(r.ImportedBefore));
             HistoryNote.Visibility = Visibility.Visible;
         }
         else HistoryNote.Visibility = Visibility.Collapsed;
 
-        TopTitle.Text = _period.Kind switch { Periods.Kind.Day => "Top apps today", Periods.Kind.Week => "Top apps this week", _ => "Top apps this month" };
-        if (!IsCurrent()) TopTitle.Text = "Top apps";
+        TopTitle.Text = L.T(!IsCurrent() ? "Top apps" : _period.Kind switch { Periods.Kind.Day => "Top apps today", Periods.Kind.Week => "Top apps this week", _ => "Top apps this month" });
         var rows = appRows.Take(7).ToList();
         TopApps.ItemsSource ??= _topApps;
         _topApps.Sync(rows);
@@ -81,14 +86,13 @@ public sealed partial class OverviewPage : UserControl, IPage
 
     private string Phrase()
     {
-        var inv = CultureInfo.InvariantCulture;
         var start = DateTimeOffset.FromUnixTimeSeconds(_period.From).ToLocalTime();
-        if (IsCurrent()) return _period.Kind switch { Periods.Kind.Day => "today", Periods.Kind.Week => "this week", _ => "this month" };
+        if (IsCurrent()) return L.T(_period.Kind switch { Periods.Kind.Day => "today", Periods.Kind.Week => "this week", _ => "this month" });
         return _period.Kind switch
         {
-            Periods.Kind.Day => "on " + start.ToString("dddd d MMM", inv),
-            Periods.Kind.Week => "in the week of " + start.ToString("d MMM", inv),
-            _ => "in " + start.ToString("MMMM yyyy", inv),
+            Periods.Kind.Day => L.F("on {0}", L.Date(start, "dddd d MMM")),
+            Periods.Kind.Week => L.F("in the week of {0}", L.Date(start, "d MMM")),
+            _ => L.F("in {0}", L.Date(start, "MMMM yyyy")),
         };
     }
 
@@ -98,15 +102,15 @@ public sealed partial class OverviewPage : UserControl, IPage
         var busy = live?.Top.Where(a => a.InPerSec + a.OutPerSec > 0).ToList() ?? [];
         if (busy.Count == 0)
         {
-            NowText.Text = "Nothing is using the internet right now.";
+            NowText.Text = L.T("Nothing is using the internet right now.");
             NowMore.Text = "";
             return;
         }
         var first = busy[0];
         NowText.Text = first.InPerSec >= first.OutPerSec
-            ? $"{first.Name} is downloading at {Fmt.Rate(first.InPerSec)}."
-            : $"{first.Name} is uploading at {Fmt.Rate(first.OutPerSec)}.";
-        NowMore.Text = busy.Count > 1 ? "Also active: " + string.Join(", ", busy.Skip(1).Take(3).Select(a => a.Name)) : "";
+            ? L.F("{0} is downloading at {1}.", first.Name, Fmt.Rate(first.InPerSec))
+            : L.F("{0} is uploading at {1}.", first.Name, Fmt.Rate(first.OutPerSec));
+        NowMore.Text = busy.Count > 1 ? L.F("Also active: {0}", string.Join(", ", busy.Skip(1).Take(3).Select(a => a.Name))) : "";
     }
 
     /// <summary>
@@ -119,8 +123,8 @@ public sealed partial class OverviewPage : UserControl, IPage
         var connection = r.ConnectionIn + r.ConnectionOut;
         var extra = connection - (r.NetIn + r.NetOut);
         return extra > 0
-            ? $"Your connection carried {Fmt.Bytes(connection)}, {Fmt.Bytes(extra)} of it {tunnel.Name}'s overhead"
-            : $"{tunnel.Name} tunnel {Fmt.Bytes(r.TunnelIn + r.TunnelOut)}, not counted twice";
+            ? L.F("Your connection carried {0}, {1} of it {2}'s overhead", Fmt.Bytes(connection), Fmt.Bytes(extra), tunnel.Name)
+            : L.F("{0} tunnel {1}, not counted twice", tunnel.Name, Fmt.Bytes(r.TunnelIn + r.TunnelOut));
     }
 
     /// <summary>This month on every network, whichever one the page shows: that's what the monthly limit counts.</summary>
@@ -137,22 +141,25 @@ public sealed partial class OverviewPage : UserControl, IPage
         var daysLeft = (int)Math.Ceiling((DateTimeOffset.FromUnixTimeSeconds(to) - DateTimeOffset.Now).TotalDays);
         if (limit > 0)
         {
-            LimitText.Text = $"limit {Fmt.Bytes(limit)}";
+            LimitText.Text = L.F("limit {0}", Fmt.Bytes(limit));
             MonthBar.Visibility = Visibility.Visible;
             MonthBar.Value = Math.Min(1, (double)used / limit);
             LeftText.Text = used < limit
-                ? $"{Fmt.Bytes(limit - used)} left, {daysLeft} day{(daysLeft == 1 ? "" : "s")} to go"
-                : $"Over by {Fmt.Bytes(used - limit)}";
-            MonthNote.Text = network is null ? "You'll be told at 80% and 100%." : "All networks together, as the limit counts. You'll be told at 80% and 100%.";
+                ? L.F("{0} left, {1}", Fmt.Bytes(limit - used), ToGo(daysLeft))
+                : L.F("Over by {0}", Fmt.Bytes(used - limit));
+            MonthNote.Text = L.T(network is null ? "You'll be told at 80% and 100%." : "All networks together, as the limit counts. You'll be told at 80% and 100%.");
         }
         else
         {
             LimitText.Text = "";
-            LeftText.Text = $"{daysLeft} day{(daysLeft == 1 ? "" : "s")} to go";
+            LeftText.Text = ToGo(daysLeft);
             MonthBar.Visibility = Visibility.Collapsed;
-            MonthNote.Text = (network is null ? "" : "All networks together. ") + "No monthly limit. Set one in Settings to get a warning before you run out.";
+            MonthNote.Text = L.T(network is null ? "No monthly limit. Set one in Settings to get a warning before you run out."
+                : "All networks together. No monthly limit. Set one in Settings to get a warning before you run out.");
         }
     }
+
+    private static string ToGo(int days) => days == 1 ? L.T("1 day to go") : L.F("{0} days to go", days);
 
     private async Task ShowAlerts()
     {
@@ -165,7 +172,7 @@ public sealed partial class OverviewPage : UserControl, IPage
             row.ColumnDefinitions.Add(new ColumnDefinition());
             row.Children.Add(new FontIcon { Glyph = AlertsPage.Glyph(a.Kind), FontSize = 14, Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentBrush"], VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 0, 0) });
             var text = new StackPanel { Spacing = 1 };
-            text.Children.Add(new TextBlock { Text = AlertsPage.Title(a), TextWrapping = TextWrapping.Wrap });
+            text.Children.Add(new TextBlock { Text = AlertText.Of(a).Title, TextWrapping = TextWrapping.Wrap });
             text.Children.Add(new TextBlock { Text = Fmt.Ago(a.Time), Style = (Style)Application.Current.Resources["Caption"] });
             Grid.SetColumn(text, 1);
             row.Children.Add(text);

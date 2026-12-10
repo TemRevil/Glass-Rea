@@ -10,5 +10,7 @@
   <ItemGroup>
     <!-- The survey's languages and limits, shared with the Cloudflare Worker that keeps the answers (survey/). -->
     <EmbeddedResource Include="..\..\survey\form.json" LogicalName="survey-form.json" />
+    <!-- The words on screen in Chinese, by their English (Text/L.cs). -->
+    <EmbeddedResource Include="Text\zh-Hans.json" LogicalName="words-zh-Hans.json" />
   </ItemGroup>
 </Project>

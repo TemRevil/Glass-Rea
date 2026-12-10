@@ -1,3 +1,5 @@
+using GlassRea.Core.Text;
+
 namespace GlassRea.Core.Protocol;
 
 /// <summary>What kind of thing a device is, as the scanner judged it. Stored and sent as these strings.</summary>
@@ -18,23 +20,26 @@ public static class DeviceKinds
     public const string Network = "network";
     public const string Unknown = "unknown";
 
-    /// <summary>Plain words for a kind, as in "Samsung phone".</summary>
-    public static string Noun(string? kind) => kind switch
+    /// <summary>
+    /// A kind on its own ("Phone") and after its maker or system ("Samsung phone", "Android phone"), as English
+    /// templates looked up in the chosen language (Core/Text/L.cs). Null for an unknown kind.
+    /// </summary>
+    public static (string Alone, string After)? Words(string? kind) => kind switch
     {
-        Router => "router",
-        Computer => "computer",
-        Phone => "phone",
-        Tablet => "tablet",
-        Tv => "TV",
-        Speaker => "speaker",
-        Printer => "printer",
-        Console => "game console",
-        Camera => "camera",
-        Watch => "watch",
-        SmartHome => "smart home device",
-        Storage => "network storage",
-        Network => "network device",
-        _ => "device",
+        Router => ("Router", "{0} router"),
+        Computer => ("Computer", "{0} computer"),
+        Phone => ("Phone", "{0} phone"),
+        Tablet => ("Tablet", "{0} tablet"),
+        Tv => ("TV", "{0} TV"),
+        Speaker => ("Speaker", "{0} speaker"),
+        Printer => ("Printer", "{0} printer"),
+        Console => ("Game console", "{0} game console"),
+        Camera => ("Camera", "{0} camera"),
+        Watch => ("Watch", "{0} watch"),
+        SmartHome => ("Smart home device", "{0} smart home device"),
+        Storage => ("Network storage", "{0} network storage"),
+        Network => ("Network device", "{0} network device"),
+        _ => null,
     };
 }
 
@@ -70,12 +75,22 @@ public static class DeviceLabel
     /// What to call a device: the name it gives itself, or else what it is ("iPhone", "Samsung phone", "Apple device"),
     /// or, for a device hiding behind a private address with nothing else to go on, "Private device".
     /// </summary>
-    public static string For(DeviceInfo d)
+    public static string For(DeviceInfo d) => Words(Parts(d));
+
+    /// <summary>
+    /// <see cref="For"/> as an English template and its values, so an alert can keep it and the app word it in the
+    /// chosen language later: ["{0}", "Omars-iPhone"], ["{0} phone", "Samsung"], ["Private device"].
+    /// </summary>
+    public static string[] Parts(DeviceInfo d)
     {
-        if (!string.IsNullOrWhiteSpace(d.CustomName)) return d.CustomName.Trim();
-        if (!string.IsNullOrWhiteSpace(d.Name)) return d.Name.Trim();
-        return What(d) ?? (d.Randomized ? "Private device" : "Unnamed device");
+        if (!string.IsNullOrWhiteSpace(d.CustomName)) return ["{0}", d.CustomName.Trim()];
+        if (!string.IsNullOrWhiteSpace(d.Name)) return ["{0}", d.Name.Trim()];
+        return WhatParts(d) ?? [d.Randomized ? "Private device" : "Unnamed device"];
     }
+
+    /// <summary>Parts made by <see cref="Parts"/>, in the chosen language. A template the app doesn't know shows as its values.</summary>
+    public static string Words(IReadOnlyList<string> parts) =>
+        parts.Count == 0 ? "" : parts.Count == 1 ? L.T(parts[0]) : L.F(parts[0], [.. parts.Skip(1)]);
 
     public const int MaxNameLength = 40;
 
@@ -99,10 +114,12 @@ public static class DeviceLabel
     }
 
     /// <summary>What the device is, without its name: "iPhone", "Samsung phone", "Greenpacket router". Null when unknown.</summary>
-    public static string? What(DeviceInfo d)
+    public static string? What(DeviceInfo d) => WhatParts(d) is { } parts ? Words(parts) : null;
+
+    private static string[]? WhatParts(DeviceInfo d)
     {
-        if (d.IsGateway) return d.Vendor is null ? "Router" : $"{d.Vendor} router";
-        if (!string.IsNullOrWhiteSpace(d.Model)) return d.Model.Trim();
+        if (d.IsGateway) return d.Vendor is null ? ["Router"] : ["{0} router", d.Vendor];
+        if (!string.IsNullOrWhiteSpace(d.Model)) return ["{0}", d.Model.Trim()];
         var apple = d.Os switch
         {
             DeviceOs.Ios => "iPhone",
@@ -112,12 +129,13 @@ public static class DeviceLabel
             DeviceOs.WatchOs => "Apple Watch",
             _ => null,
         };
-        if (apple is not null) return apple;
-        var noun = DeviceKinds.Noun(d.Kind);
-        if (d.Vendor is not null) return $"{d.Vendor} {noun}";
-        if (d.Os is DeviceOs.Windows && d.Kind is DeviceKinds.Computer) return "Windows PC";
-        if (DeviceOs.Display(d.Os) is { } os && d.Kind is not (null or DeviceKinds.Unknown)) return $"{os} {noun}";
-        if (d.Kind is not (null or DeviceKinds.Unknown)) return char.ToUpperInvariant(noun[0]) + noun[1..];
+        if (apple is not null) return ["{0}", apple];
+        var words = DeviceKinds.Words(d.Kind);
+        if (d.Vendor is not null) return [words?.After ?? "{0} device", d.Vendor];
+        if (d.Os is DeviceOs.Windows && d.Kind is DeviceKinds.Computer) return ["Windows PC"];
+        if (words is { } w && DeviceOs.Display(d.Os) is { } os) return [w.After, os];
+        if (words is { } alone) return [alone.Alone];
         return null;
     }
+
 }

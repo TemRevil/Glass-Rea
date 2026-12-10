@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using GlassRea.Core.Paths;
 using GlassRea.Core.Survey;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Support;
 
@@ -34,13 +35,13 @@ public static class Survey
             var error = ErrorOf(await response.Content.ReadAsStringAsync());
             Log.Warn("Survey", $"Not kept: {(int)response.StatusCode} {error}");
             return (int)response.StatusCode == 429 && error is not null
-                ? error
-                : "The survey couldn't take your answers right now. Please try again later.";
+                ? L.T(error)
+                : L.T("The survey couldn't take your answers right now. Please try again later.");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             Log.Warn("Survey", "Couldn't reach the survey", ex);
-            return "Couldn't reach the survey. Check your internet connection and try again.";
+            return L.T("Couldn't reach the survey. Check your internet connection and try again.");
         }
     }
 

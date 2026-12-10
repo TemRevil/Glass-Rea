@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using GlassRea.Core.Text;
 using GlassRea.Setup.Installer;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -20,6 +21,8 @@ public static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // Windows' display language, read before the invariant culture below replaces it.
+        L.Use(L.ForWindows([CultureInfo.CurrentUICulture.Name]));
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

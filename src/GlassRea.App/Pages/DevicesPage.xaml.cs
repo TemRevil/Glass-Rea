@@ -4,6 +4,7 @@ using GlassRea.Core.Look;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Pages;
 
@@ -33,8 +34,9 @@ public sealed partial class DevicesPage : UserControl, IPage
         var recent = status.LastDeviceScan - 600;
         var online = devices.Count(d => d.LastSeen >= recent);
         Summary.Text = status.LastDeviceScan == 0
-            ? "The first scan runs shortly after the service starts."
-            : $"{online} device{(online == 1 ? "" : "s")} online at the last scan, {Fmt.Ago(status.LastDeviceScan)}. Scans run every 5 minutes.";
+            ? L.T("The first scan runs shortly after the service starts.")
+            : L.F(online == 1 ? "1 device online at the last scan, {1}. Scans run every 5 minutes." : "{0} devices online at the last scan, {1}. Scans run every 5 minutes.",
+                online, Fmt.Ago(status.LastDeviceScan));
         PublicHint.Visibility = status.NetworkPublic ? Visibility.Visible : Visibility.Collapsed;
         if (!ScanRing.IsActive) ScanButton.IsEnabled = CanScan; // the service refuses a scan while discovery is off
         var rows = devices
@@ -44,13 +46,13 @@ public sealed partial class DevicesPage : UserControl, IPage
             {
                 var name = DeviceLabel.For(d);
                 var notes = new List<string>();
-                if (d.IsThisPc) notes.Add("This PC");
+                if (d.IsThisPc) notes.Add(L.T("This PC"));
                 else if (DeviceLabel.What(d) is { } what && !what.Equals(name, StringComparison.CurrentCultureIgnoreCase)) notes.Add(what);
-                if (d.Randomized) notes.Add("Private address");
-                notes.Add(d.LastSeen < recent ? "Offline" : "Online");
+                if (d.Randomized) notes.Add(L.T("Private address"));
+                notes.Add(L.T(d.LastSeen < recent ? "Offline" : "Online"));
                 var os = DeviceOs.Display(d.Os) ?? "";
-                return new DeviceRow(name, string.Join(", ", notes), Glyph(d), os, os.Length == 0 ? Visibility.Collapsed : Visibility.Visible,
-                    d.Ip, d.Mac, $"First seen {Fmt.Date(d.FirstSeen)}", $"Last seen {Fmt.Ago(d.LastSeen)}", d.LastSeen < recent ? 0.55 : 1,
+                return new DeviceRow(name, L.List(notes), Glyph(d), os, os.Length == 0 ? Visibility.Collapsed : Visibility.Visible,
+                    d.Ip, d.Mac, L.F("First seen {0}", Fmt.Date(d.FirstSeen)), L.F("Last seen {0}", Fmt.Ago(d.LastSeen)), d.LastSeen < recent ? 0.55 : 1,
                     d.CustomName ?? "", DeviceLabel.For(d with { CustomName = null }),
                     d.IsThisPc || d.IsGateway ? Visibility.Collapsed : Visibility.Visible);
             }).ToList();
@@ -83,7 +85,7 @@ public sealed partial class DevicesPage : UserControl, IPage
     private void OnRename(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: DeviceItem { Row: var row } } button) return;
-        RenameFlyout.Show(button, row.Custom, row.Own, "Use its own name", DeviceLabel.MaxNameLength,
+        RenameFlyout.Show(button, row.Custom, row.Own, L.T("Use its own name"), DeviceLabel.MaxNameLength,
             name => Service.Do("device.rename", settings: new() { ["mac"] = row.Mac, ["name"] = name }), Refresh);
     }
 
@@ -92,7 +94,7 @@ public sealed partial class DevicesPage : UserControl, IPage
     {
         if (sender is not Button { Tag: DeviceItem { Row: var row } } button) return;
         var error = new TextBlock { Style = (Style)Application.Current.Resources["Caption"], TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
-        var forget = new Button { Content = "Forget", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+        var forget = new Button { Content = L.T("Forget"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
         var flyout = new Flyout
         {
             Content = new StackPanel
@@ -100,12 +102,12 @@ public sealed partial class DevicesPage : UserControl, IPage
                 Spacing = 12, Width = 260,
                 Children =
                 {
-                    new TextBlock { Text = $"Forget {row.Name}?", Style = (Style)Application.Current.Resources["CardTitle"], TextWrapping = TextWrapping.Wrap },
+                    new TextBlock { Text = L.F("Forget {0}?", row.Name), Style = (Style)Application.Current.Resources["CardTitle"], TextWrapping = TextWrapping.Wrap },
                     new TextBlock
                     {
                         Text = row.Custom.Length > 0
-                            ? "It comes back by itself the next time a scan finds it on your network, under its own name rather than the one you gave it."
-                            : "It comes back by itself the next time a scan finds it on your network.",
+                            ? L.T("It comes back by itself the next time a scan finds it on your network, under its own name rather than the one you gave it.")
+                            : L.T("It comes back by itself the next time a scan finds it on your network."),
                         Style = (Style)Application.Current.Resources["Caption"], TextWrapping = TextWrapping.Wrap,
                     },
                     error, forget,
@@ -123,7 +125,7 @@ public sealed partial class DevicesPage : UserControl, IPage
             }
             catch (Exception ex) when (Service.IsOffline(ex) || ex is ServiceException)
             {
-                error.Text = ex is ServiceException ? ex.Message : "The Glass-Rea service isn't answering. Try again in a moment.";
+                error.Text = ex is ServiceException ? L.T(ex.Message) : L.T("The Glass-Rea service isn't answering. Try again in a moment.");
                 error.Visibility = Visibility.Visible;
                 forget.IsEnabled = true;
             }
@@ -139,7 +141,7 @@ public sealed partial class DevicesPage : UserControl, IPage
         ScanButton.IsEnabled = false;
         ScanRing.IsActive = true;
         ScanRing.Visibility = Visibility.Visible;
-        ScanText.Text = "Scanning";
+        ScanText.Text = L.T("Scanning");
         try
         {
             var before = (await Service.Call<ServiceStatus>("status")).LastDeviceScan;
@@ -158,7 +160,7 @@ public sealed partial class DevicesPage : UserControl, IPage
             ScanButton.IsEnabled = CanScan;
             ScanRing.IsActive = false;
             ScanRing.Visibility = Visibility.Collapsed;
-            ScanText.Text = "Scan now";
+            ScanText.Text = L.T("Scan now");
         }
     }
 }

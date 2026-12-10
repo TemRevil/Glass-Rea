@@ -76,7 +76,7 @@ public class CycleTests
     [InlineData(21, "21st")]
     [InlineData(22, "22nd")]
     [InlineData(31, "31st")]
-    public void Ordinals(int day, string text) => Assert.Equal(text, Cycle.Ordinal(day));
+    public void Ordinals(int day, string text) => Assert.Equal(text, GlassRea.Core.Text.L.Ordinal(day));
 
     [Fact]
     public void MonthlyLimitTextNamesTheResetDay()

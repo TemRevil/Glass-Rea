@@ -18,9 +18,21 @@ public static class Program
     /// <summary>The Store copy, started by Windows at sign-in (its startup task).</summary>
     public static bool StartedAtSignIn { get; private set; }
 
+    /// <summary>Windows' display language, read before the app's own culture replaces it.</summary>
+    public static string WindowsLanguage { get; private set; } = "";
+
+    /// <summary>Lets go of the single-instance hold, so the copy a restart opens isn't sent away as a second one.</summary>
+    public static void LetAnotherStart()
+    {
+        try { _single?.ReleaseMutex(); } catch (ApplicationException) { }
+        _single?.Dispose();
+        _single = null;
+    }
+
     [STAThread]
     private static void Main(string[] args)
     {
+        WindowsLanguage = CultureInfo.CurrentUICulture.Name;
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

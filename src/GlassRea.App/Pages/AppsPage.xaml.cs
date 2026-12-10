@@ -4,6 +4,7 @@ using GlassRea.Core.Look;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Pages;
 
@@ -53,7 +54,7 @@ public sealed partial class AppsPage : UserControl, IPage
         _rows.Sync(rows);
         if (key != _shown && _rows.Count > 0) List.ScrollIntoView(_rows[0]);
         _shown = key;
-        Empty.Text = network is null ? "No app has used the internet in this period." : "No app has used the internet on this network in this period.";
+        Empty.Text = L.T(network is null ? "No app has used the internet in this period." : "No app has used the internet on this network in this period.");
         Empty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

@@ -4,6 +4,8 @@ using GlassRea.Core.Paths;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using GlassRea.Core.Text;
+using GlassRea.Core.Alerts;
 
 namespace GlassRea.App;
 
@@ -43,13 +45,14 @@ public partial class App : Application
         Appearance.Load();
         Appearance.Prime();
         Preferences.Load();
+        L.Use(Preferences.State.Language ?? L.ForWindows([Program.WindowsLanguage]));
         _tray = new Tray(IconPath, () => _ui.TryEnqueue(() => ShowWindow()), () => _ui.TryEnqueue(() => ShowWindow("alerts")), () => _ui.TryEnqueue(Exit));
         _ = ListenForShowRequests(_stop.Token);
         _ = WatchAlerts(_stop.Token);
         _ = ApplySavedPriority(_stop.Token);
         // The Store updates its copy itself.
-        if (!Packaging.IsPackaged) _ = Updater.Watch(release => _ui.TryEnqueue(() => Notify($"Glass-Rea {release.Version.ToString(3)} is available",
-            "Click to see what's new and install it from Settings > About.", onClick: () => _ui.TryEnqueue(() =>
+        if (!Packaging.IsPackaged) _ = Updater.Watch(release => _ui.TryEnqueue(() => Notify(L.F("Glass-Rea {0} is available", release.Version.ToString(3)),
+            L.T("Click to see what's new and install it from Settings > About."), onClick: () => _ui.TryEnqueue(() =>
             {
                 Pages.SettingsPage.Open(Pages.SettingsPage.About);
                 ShowWindow("settings");
@@ -101,6 +104,29 @@ public partial class App : Application
     /// <summary>Quits the app: the window, the tray icon and notifications. The service keeps recording.</summary>
     public void Quit() => Exit();
 
+    /// <summary>Closes and opens again with its window showing, as a language change needs (pages are built in one language).</summary>
+    public void Restart()
+    {
+        Appearance.Flush();
+        _stop.Cancel();
+        _tray?.Dispose(); // no icon left behind for the new copy's
+        _tray = null;
+        Program.LetAnotherStart();
+        // The Store copy is restarted by Windows, so it keeps its package. Setup's copy starts itself: Windows' restart
+        // ends a copy run as administrator without opening the new one.
+        if (Packaging.IsPackaged)
+        {
+            var failed = Microsoft.Windows.AppLifecycle.AppInstance.Restart(""); // returns only when Windows couldn't
+            Log.Warn("App", $"Restart refused ({failed})");
+        }
+        else
+        {
+            try { System.Diagnostics.Process.Start(Environment.ProcessPath!); } catch (Exception e) { Log.Error("App", "Couldn't start a new copy", e); }
+        }
+        _window?.Shutdown();
+        base.Exit();
+    }
+
     private new void Exit()
     {
         Appearance.Flush();
@@ -129,7 +155,8 @@ public partial class App : Application
                     var fresh = await Service.Call<List<AlertInfo>>("alerts", afterId: _lastAlertId);
                     foreach (var a in fresh.OrderBy(a => a.Id))
                     {
-                        Notify(Pages.AlertsPage.Title(a), a.Body);
+                        var (title, body) = AlertText.Of(a);
+                        Notify(title, body);
                         _lastAlertId = Math.Max(_lastAlertId, a.Id);
                     }
                 }

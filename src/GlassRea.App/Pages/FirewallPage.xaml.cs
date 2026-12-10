@@ -4,6 +4,7 @@ using GlassRea.Core.Protocol;
 using GlassRea.Core.Usage;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Pages;
 
@@ -40,14 +41,15 @@ public sealed partial class FirewallPage : UserControl, IPage
                 var face = AppFaces.For(a);
                 var canBlock = a.Path is not null && a.Service?.Contains(',') != true;
                 var sub = canBlock ? face.About
-                    : a.Path is null ? "No program file of its own, so it can't be blocked separately"
-                    : "Shares its Windows process with other services, so it can't be blocked on its own";
+                    : a.Path is null ? L.T("No program file of its own, so it can't be blocked separately")
+                    : L.T("Shares its Windows process with other services, so it can't be blocked on its own");
                 return new FirewallRow(a.AppId, face.Name, face.Icon, face.Glyph, face.Tag, sub,
                     Fmt.Bytes(a.NetIn + a.NetOut), !a.Blocked, canBlock);
             }).ToList();
         var blocked = _all.Count(r => !r.Allowed);
-        Summary.Text = (blocked == 0 ? "Nothing is blocked. " : $"{blocked} app{(blocked == 1 ? " is" : "s are")} blocked. ")
-            + "Turn an app off to block it in Windows Firewall; turn it back on any time.";
+        Summary.Text = L.Sentences(
+            blocked == 0 ? L.T("Nothing is blocked.") : blocked == 1 ? L.T("1 app is blocked.") : L.F("{0} apps are blocked.", blocked),
+            L.T("Turn an app off to block it in Windows Firewall; turn it back on any time."));
         ApplyFilter();
     }
 
@@ -80,7 +82,7 @@ public sealed partial class FirewallPage : UserControl, IPage
             _busy = true;
             box.IsOn = !box.IsOn;
             _busy = false;
-            ErrorBar.Title = block ? $"Couldn't block {row.Name}" : $"Couldn't unblock {row.Name}";
+            ErrorBar.Title = L.F(block ? "Couldn't block {0}" : "Couldn't unblock {0}", row.Name);
             ErrorBar.Message = ex.Message;
             ErrorBar.IsOpen = true;
         }

@@ -16,6 +16,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Graphics;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App;
 
@@ -32,13 +33,13 @@ public sealed partial class MainWindow : Window
 
     private readonly Tab[] _tabs =
     [
-        new("overview", "", "Overview", () => new OverviewPage()),
-        new("apps", "", "Apps", () => new AppsPage()),
-        new("connections", "", "Connections", () => new ConnectionsPage()),
-        new("firewall", "", "Firewall", () => new FirewallPage()),
-        new("devices", "", "Devices", () => new DevicesPage()),
-        new("alerts", "", "Alerts", () => new AlertsPage()),
-        new("settings", "", "Settings", () => new SettingsPage()),
+        new("overview", "", L.T("Overview"), () => new OverviewPage()),
+        new("apps", "", L.T("Apps"), () => new AppsPage()),
+        new("connections", "", L.T("Connections"), () => new ConnectionsPage()),
+        new("firewall", "", L.T("Firewall"), () => new FirewallPage()),
+        new("devices", "", L.T("Devices"), () => new DevicesPage()),
+        new("alerts", "", L.T("Alerts"), () => new AlertsPage()),
+        new("settings", "", L.T("Settings"), () => new SettingsPage()),
     ];
     private readonly Dictionary<string, UserControl> _pages = [];
     private readonly Dictionary<string, Button> _tabButtons = [];
@@ -98,7 +99,7 @@ public sealed partial class MainWindow : Window
         Appearance.Attach(Root, _backdrop, UpdateCaptionButtons);
 
         if (Packaging.IsPackaged)
-            Offline.Message = "Nothing is being recorded right now. It starts with Windows; if it stays stopped, choose Repair for Glass-Rea in Windows' Settings > Apps > Installed apps > Advanced options.";
+            Offline.Message = L.T("Nothing is being recorded right now. It starts with Windows; if it stays stopped, choose Repair for Glass-Rea in Windows' Settings > Apps > Installed apps > Advanced options.");
         TwoCopies.Closed += (_, _) => _twoCopiesClosed = true;
         PermissionState.Changed += ShowPermissions;
 
@@ -506,9 +507,9 @@ public sealed partial class MainWindow : Window
                 PermissionState.Use(status.Permissions);
                 ShowPermissions();
                 StatusText.Text = status.Capturing
-                    ? $"Recording since {Fmt.Date(status.TrackingSince)}"
-                    : PermissionState.IsOff(Feature.Usage) ? "Not recording: Usage per app is off"
-                    : $"Not recording: {status.CaptureError ?? "starting"}";
+                    ? L.F("Recording since {0}", Fmt.Date(status.TrackingSince))
+                    : PermissionState.IsOff(Feature.Usage) ? L.T("Not recording: Usage per app is off")
+                    : L.F("Not recording: {0}", status.CaptureError ?? L.T("starting"));
                 Periods.Use(await Service.Call<Dictionary<string, string>>("settings")); // the reset day shapes "this month"
                 Networks.Use(await Service.Call<List<NetworkInfo>>("networks")); // for the network switch
                 var started = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -522,7 +523,7 @@ public sealed partial class MainWindow : Window
             StatusText.Text = "";
             _lastRefresh = DateTime.MinValue;
         }
-        catch (ServiceException ex) { StatusText.Text = ex.Message; }
+        catch (ServiceException ex) { StatusText.Text = L.T(ex.Message); }
         finally { _refreshing = false; }
     }
 

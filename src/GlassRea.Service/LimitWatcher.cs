@@ -44,7 +44,7 @@ public sealed class LimitWatcher(Database db, ServiceState state, Permissions pe
         var crossings = LimitTracker.Check(dayKey, "Daily", db.ConnectionTotal(day.ToUnixTimeSeconds(), to), state.Number(SettingKeys.DailyLimit), fired)
             .Concat(LimitTracker.Check(monthKey, "Monthly", db.ConnectionTotal(month.ToUnixTimeSeconds(), to), state.Number(SettingKeys.MonthlyLimit), fired, monthDay))
             .ToList();
-        foreach (var c in crossings) db.AddAlert("limit", c.Title, c.Body, now.ToUnixTimeSeconds());
+        foreach (var c in crossings) db.AddAlert("limit", c.Title, c.Body, now.ToUnixTimeSeconds(), c.Args);
         db.SetSetting(FiredKey, string.Join(",", fired));
     }
 }

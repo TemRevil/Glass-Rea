@@ -2,6 +2,7 @@
     x:Class="GlassRea.App.Pages.OverviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:l="using:GlassRea.App.Support"
     xmlns:c="using:GlassRea.App.Controls"
     xmlns:p="using:GlassRea.App.Pages">
 
@@ -47,8 +48,8 @@
             <Grid RowSpacing="8">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                 <Grid>
-                    <TextBlock x:Name="TopTitle" Text="Top apps" Style="{StaticResource CardTitle}" />
-                    <HyperlinkButton Content="See all" HorizontalAlignment="Right" Padding="6,2" Click="OnSeeAll" />
+                    <TextBlock x:Name="TopTitle" Text="{l:Tr Text='Top apps'}" Style="{StaticResource CardTitle}" />
+                    <HyperlinkButton Content="{l:Tr Text='See all'}" HorizontalAlignment="Right" Padding="6,2" Click="OnSeeAll" />
                 </Grid>
                 <ItemsControl x:Name="TopApps" Grid.Row="1">
                     <ItemsControl.ItemTemplate>
@@ -70,14 +71,14 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock x:Name="NoApps" Grid.Row="1" Style="{StaticResource Muted}" Text="No app has used the internet in this period." Visibility="Collapsed" TextWrapping="Wrap" />
+                <TextBlock x:Name="NoApps" Grid.Row="1" Style="{StaticResource Muted}" Text="{l:Tr Text='No app has used the internet in this period.'}" Visibility="Collapsed" TextWrapping="Wrap" />
             </Grid>
         </Border>
 
         <!-- Right now -->
         <Border Grid.Row="1" Style="{StaticResource Card}">
             <StackPanel Spacing="8">
-                <TextBlock Text="Right now" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="{l:Tr Text='Right now'}" Style="{StaticResource CardTitle}" />
                 <TextBlock x:Name="NowText" Style="{StaticResource Muted}" TextWrapping="Wrap" />
                 <TextBlock x:Name="NowMore" Style="{StaticResource Caption}" />
             </StackPanel>
@@ -87,7 +88,7 @@
         <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
             <StackPanel Spacing="8">
                 <Grid>
-                    <TextBlock Text="This month" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{l:Tr Text='This month'}" Style="{StaticResource CardTitle}" />
                     <TextBlock x:Name="LimitText" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
                 </Grid>
                 <Grid>
@@ -102,9 +103,9 @@
         <!-- Latest alerts -->
         <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
             <StackPanel Spacing="8">
-                <TextBlock Text="Alerts" Style="{StaticResource CardTitle}" />
+                <TextBlock Text="{l:Tr Text='Alerts'}" Style="{StaticResource CardTitle}" />
                 <StackPanel x:Name="AlertList" Spacing="10" />
-                <TextBlock x:Name="NoAlerts" Text="Nothing new. You'll hear about new apps, new devices and limits here." Style="{StaticResource Caption}" Visibility="Collapsed" />
+                <TextBlock x:Name="NoAlerts" Text="{l:Tr Text=&quot;Nothing new. You'll hear about new apps, new devices and limits here.&quot;}" Style="{StaticResource Caption}" Visibility="Collapsed" />
             </StackPanel>
         </Border>
     </Grid>

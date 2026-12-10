@@ -75,7 +75,7 @@ If the hash doesn't match, delete the file and stop. `Get-AuthenticodeSignature`
 
 ## 🚀 5. Run setup
 
-Setup is a normal window with buttons; it has no silent mode. Start it and let the person click through:
+Setup is a normal window with buttons; it has no silent mode. It shows in Windows' display language, English or Simplified Chinese (the button names below are the English ones). Start it and let the person click through:
 
 ```powershell
 Start-Process $file

@@ -99,15 +99,17 @@ The glass is the expensive part: it copies and blurs what's behind it every fram
 | 🛡️ | **Firewall** | Block or unblock any app's internet access in one click. They're Windows Firewall rules, so blocks hold even when the app is closed. |
 | 📡 | **Devices** | Devices on your network, named and recognised: the name each gives itself (or one you give it), its maker, what it is (phone, TV, printer...) and its system (iOS, Android, Windows...), with IP, MAC, whether the MAC is a randomized private one, and first and last seen. |
 | 🔔 | **Alerts** | An app going online for the first time, a new device joining your network, a device leaving or coming back (optional), and 80% and 100% of a daily or monthly limit. Each also pops up as a Windows notification. |
-| ⚙️ | **Settings** | **General** (startup, tray, Ultra performance, priority), **Notifications**, **Data** (limits, when the month and week start, VPN tunnels, your networks and their names), **Appearance** (theme, accent, and the glass itself: frosting, opacity, chromatic aberration, light, shininess, refraction, thickness, edge softness, corner radius, tint) and **About** (version, service state, updates, logs). |
+| ⚙️ | **Settings** | **General** (startup, tray, language, Ultra performance, priority), **Notifications**, **Data** (limits, when the month and week start, VPNs and proxies, your networks and their names), **Appearance** (theme, accent, and the glass itself: frosting, opacity, chromatic aberration, light, shininess, refraction, thickness, edge softness, corner radius, tint) and **About** (version, service state, updates, logs). |
 
 A live strip of the last two minutes runs along the top of every page.
 
+Glass-Rea speaks English and Simplified Chinese: it follows Windows' display language (Chinese for any Chinese), and Settings > General > Language picks one. Setup follows Windows too.
+
 <details>
-<summary><b>🔐 How VPNs are counted</b></summary>
+<summary><b>🔐 How VPNs and proxies are counted</b></summary>
 <br/>
 
-VPN tunnels (Cloudflare WARP, WireGuard, OpenVPN, Proton, Nord) are listed but left out of totals and the live graph, because the traffic they carry is already counted under the apps that sent it, including apps that reach the VPN through its local proxy or DNS.
+VPN tunnels and proxy tools (Cloudflare WARP, WireGuard, OpenVPN, Proton, Nord, V2Ray, Xray, sing-box, and Clash's mihomo and FlClash) are listed but left out of totals and the live graph, because the traffic they carry is already counted under the apps that sent it, including apps that reach them through a local proxy port or DNS. This works whether a proxy tool runs as a system proxy or in TUN mode. Add any other program in Settings > Data > VPNs and proxies, by file name, with `*` for any part of it (`*proxy-core*`).
 
 Limits are different: they count what crossed your internet connection, as your provider does, so with a VPN on they include its overhead (the Overview shows how much).
 

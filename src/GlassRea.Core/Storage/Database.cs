@@ -50,6 +50,7 @@ public sealed class Database : IDisposable
             ("away", "INTEGER NOT NULL DEFAULT 0"), ("network", "TEXT"));
         AddMissing("usage", ("tun_in", "INTEGER NOT NULL DEFAULT 0"), ("tun_out", "INTEGER NOT NULL DEFAULT 0"));
         AddMissing("apps", ("blocked", "INTEGER NOT NULL DEFAULT 0"));
+        AddMissing("alerts", ("args", "TEXT"));
         KeyByNetwork("usage", UsageTable, "app_id,hour,source,net_in,net_out,lan_in,lan_out,tun_in,tun_out");
         KeyByNetwork("hosts", HostsTable, "app_id,day,ip,bytes_in,bytes_out,last_seen");
         Exec("CREATE INDEX IF NOT EXISTS usage_by_hour ON usage(hour);");
@@ -776,11 +777,13 @@ public sealed class Database : IDisposable
 
     // ---------- alerts ----------
 
-    public long AddAlert(string kind, string title, string body, long now)
+    /// <param name="args">What it was made from, for the app to word it (<see cref="AlertInfo.Args"/>).</param>
+    public long AddAlert(string kind, string title, string body, long now, string[]? args = null)
     {
         lock (_gate)
         {
-            using var c = Cmd("INSERT INTO alerts(time,kind,title,body) VALUES($t,$k,$ti,$b) RETURNING id", ("$t", now), ("$k", kind), ("$ti", title), ("$b", body));
+            using var c = Cmd("INSERT INTO alerts(time,kind,title,body,args) VALUES($t,$k,$ti,$b,$a) RETURNING id", ("$t", now), ("$k", kind), ("$ti", title), ("$b", body),
+                ("$a", args is null ? null : System.Text.Json.JsonSerializer.Serialize(args)));
             return (long)c.ExecuteScalar()!;
         }
     }
@@ -790,10 +793,12 @@ public sealed class Database : IDisposable
     {
         lock (_gate)
         {
-            using var c = Cmd("SELECT id,time,kind,title,body FROM alerts WHERE id>$a ORDER BY id DESC LIMIT $l", ("$a", afterId), ("$l", limit));
+            using var c = Cmd("SELECT id,time,kind,title,body,args FROM alerts WHERE id>$a ORDER BY id DESC LIMIT $l", ("$a", afterId), ("$l", limit));
             using var r = c.ExecuteReader();
             var list = new List<AlertInfo>();
-            while (r.Read()) list.Add(new AlertInfo(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3), r.GetString(4)));
+            while (r.Read())
+                list.Add(new AlertInfo(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetString(3), r.GetString(4),
+                    r.IsDBNull(5) ? null : System.Text.Json.JsonSerializer.Deserialize<string[]>(r.GetString(5))));
             return list;
         }
     }

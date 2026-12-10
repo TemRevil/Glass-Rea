@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Microsoft.Win32;
 using Path = System.IO.Path;
+using GlassRea.Core.Text;
 
 namespace GlassRea.App.Pages;
 
@@ -37,23 +38,27 @@ public sealed partial class SettingsPage : UserControl, IPage
     {
         InitializeComponent();
         _sections = [GeneralSection, NotificationsSection, DataSection, AppearanceSection, AboutSection];
-        SectionPick.SetItems("General", "Notifications", "Data", "Appearance", "About");
+        SectionPick.SetItems(L.T("General"), L.T("Notifications"), L.T("Data"), L.T("Appearance"), L.T("About"));
         SectionPick.SelectionChanged += i => ShowSection(i, animate: true);
         ShowSection(_section, animate: false);
-        PriorityPick.SetItems("Normal", "Above normal", "High");
+        PriorityPick.SetItems(L.T("Normal"), L.T("Above normal"), L.T("High"));
         PriorityPick.SelectionChanged += OnPriority;
-        MonthDayPick.ItemsSource = Enumerable.Range(1, 31).Select(Cycle.Ordinal).ToList();
-        WeekPick.SetItems(Cycle.WeekStarts.Select(d => d.ToString()).ToArray());
+        MonthDayPick.ItemsSource = Enumerable.Range(1, 31).Select(L.Ordinal).ToList();
+        WeekPick.SetItems(Cycle.WeekStarts.Select(d => L.T(d.ToString())).ToArray());
         WeekPick.SelectionChanged += _ => OnCycle(WeekPick, null!);
         ShowLocalSettings();
-        ThemePick.SetItems("System", "Light", "Dark");
+        ThemePick.SetItems(L.T("System"), L.T("Light"), L.T("Dark"));
+        // Each language in its own words, so anyone can find theirs. Until one is picked, Windows' language is used.
+        LanguagePick.ItemsSource = new List<string> { "English", "中文" };
+        LanguagePick.SelectedIndex = L.Current == L.Chinese ? 1 : 0;
+        LanguagePick.SelectionChanged += (_, _) => OnLanguage(LanguagePick.SelectedIndex);
         ThemePick.SelectionChanged += i => Appearance.Update(s => s.Theme = (ThemeChoice)i);
         Swatches.ItemsSource = Appearance.Palettes.Select(Swatch).ToList();
         BuildGlassControls();
         ShowAppearance();
         Unloaded += (_, _) => Appearance.Changed -= ShowAppearance;
         Loaded += (_, _) => { ShowAppearance(); Appearance.Changed += ShowAppearance; };
-        VersionText.Text = $"Version {Updater.Current.ToString(3)}{(Packaging.IsPackaged ? ", from the Microsoft Store" : "")}";
+        VersionText.Text = L.F(Packaging.IsPackaged ? "Version {0}, from the Microsoft Store" : "Version {0}", Updater.Current.ToString(3));
         AutoUpdateBox.IsOn = Preferences.State.CheckForUpdates;
         if (Packaging.IsPackaged) CheckButton.Visibility = AutoUpdateRow.Visibility = Visibility.Collapsed;
         // Only the Store copy has a listing to rate.
@@ -88,24 +93,27 @@ public sealed partial class SettingsPage : UserControl, IPage
     {
         if (Packaging.IsPackaged)
         {
-            UpdateText.Text = "The Microsoft Store keeps Glass-Rea up to date: it installs each new version by itself, keeping your history and settings.";
+            UpdateText.Text = L.T("The Microsoft Store keeps Glass-Rea up to date: it installs each new version by itself, keeping your history and settings.");
             return;
         }
         if (_installing) return;
         var release = Updater.Available;
         if (release is not null)
         {
-            var when = release.Published > DateTimeOffset.MinValue ? $", released {Fmt.Date(release.Published.ToUnixTimeSeconds())}" : "";
-            UpdateText.Text = $"Version {release.Version.ToString(3)} is available{when}. You have {Updater.Current.ToString(3)}. Your history and settings are kept.";
-            ReleaseNotes.Text = Releases.PlainNotes(release.Notes) is { Length: > 0 } notes ? notes : "No notes were published with this release.";
+            UpdateText.Text = release.Published > DateTimeOffset.MinValue
+                ? L.F("Version {0} is available, released {1}. You have {2}. Your history and settings are kept.",
+                    release.Version.ToString(3), Fmt.Date(release.Published.ToUnixTimeSeconds()), Updater.Current.ToString(3))
+                : L.F("Version {0} is available. You have {1}. Your history and settings are kept.", release.Version.ToString(3), Updater.Current.ToString(3));
+            // GitHub's notes are written in English.
+            ReleaseNotes.Text = Releases.PlainNotes(release.Notes) is { Length: > 0 } notes ? notes : L.T("No notes were published with this release.");
             ReleaseLink.NavigateUri = new Uri(release.PageUrl);
             ReleasePanel.Visibility = Visibility.Visible;
         }
         else
         {
             UpdateText.Text = Updater.LastChecked is { } at
-                ? $"You have the latest version, {Updater.Current.ToString(3)}. Checked {Fmt.Ago(at.ToUnixTimeSeconds())}."
-                : "Glass-Rea's releases are published on GitHub. Check to see if there's a newer one.";
+                ? L.F("You have the latest version, {0}. Checked {1}.", Updater.Current.ToString(3), Fmt.Ago(at.ToUnixTimeSeconds()))
+                : L.T("Glass-Rea's releases are published on GitHub. Check to see if there's a newer one.");
             ReleasePanel.Visibility = Visibility.Collapsed;
         }
     }
@@ -117,7 +125,7 @@ public sealed partial class SettingsPage : UserControl, IPage
         CheckButton.IsEnabled = false;
         CheckRing.IsActive = true;
         CheckRing.Visibility = Visibility.Visible;
-        CheckLabel.Text = "Checking";
+        CheckLabel.Text = L.T("Checking");
         try
         {
             await Updater.Check();
@@ -130,7 +138,7 @@ public sealed partial class SettingsPage : UserControl, IPage
             CheckButton.IsEnabled = true;
             CheckRing.IsActive = false;
             CheckRing.Visibility = Visibility.Collapsed;
-            CheckLabel.Text = "Check now";
+            CheckLabel.Text = L.T("Check now");
         }
     }
 
@@ -141,11 +149,11 @@ public sealed partial class SettingsPage : UserControl, IPage
         InstallButton.IsEnabled = CheckButton.IsEnabled = false;
         DownloadBar.Value = 0;
         DownloadBar.Visibility = Visibility.Visible;
-        UpdateText.Text = $"Downloading version {release.Version.ToString(3)} ({Fmt.Bytes(release.SetupSize)})...";
+        UpdateText.Text = L.F("Downloading version {0} ({1})...", release.Version.ToString(3), Fmt.Bytes(release.SetupSize));
         try
         {
             var path = await Updater.Download(release, new Progress<double>(p => DownloadBar.Value = p));
-            UpdateText.Text = "Downloaded and checked: it's the release's own file, properly signed. Windows will ask to let the setup make changes; it closes this window and opens the new version when it's done.";
+            UpdateText.Text = L.T("Downloaded and checked: it's the release's own file, properly signed. Windows will ask to let the setup make changes; it closes this window and opens the new version when it's done.");
             await Updater.Install(path);
         }
         catch (UpdateException ex) { UpdateText.Text = ex.Message; }
@@ -204,9 +212,9 @@ public sealed partial class SettingsPage : UserControl, IPage
         StartupBox.IsEnabled = task.State is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.Disabled;
         StartupCaption.Text = task.State switch
         {
-            Windows.ApplicationModel.StartupTaskState.DisabledByUser => "Turned off in Windows' Settings > Apps > Startup; turn it on there",
-            Windows.ApplicationModel.StartupTaskState.DisabledByPolicy or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy => "Set by your organization",
-            _ => "Opens when you sign in",
+            Windows.ApplicationModel.StartupTaskState.DisabledByUser => L.T("Turned off in Windows' Settings > Apps > Startup; turn it on there"),
+            Windows.ApplicationModel.StartupTaskState.DisabledByPolicy or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy => L.T("Set by your organization"),
+            _ => L.T("Opens when you sign in"),
         };
         StartHiddenBox.IsOn = Preferences.State.StartHidden;
         StartHiddenBox.IsEnabled = StartupBox.IsOn;
@@ -227,10 +235,10 @@ public sealed partial class SettingsPage : UserControl, IPage
         {
             XamlRoot = XamlRoot,
             RequestedTheme = Appearance.IsDark ? ElementTheme.Dark : ElementTheme.Light, // a popup, outside the window's theme
-            Title = "Delete history?",
-            Content = "Usage, connections, devices and alerts recorded so far are removed. Settings and blocks stay.",
-            PrimaryButtonText = "Delete",
-            CloseButtonText = "Cancel",
+            Title = L.T("Delete history?"),
+            Content = L.T("Usage, connections, devices and alerts recorded so far are removed. Settings and blocks stay."),
+            PrimaryButtonText = L.T("Delete"),
+            CloseButtonText = L.T("Cancel"),
             DefaultButton = ContentDialogButton.Close,
         };
         if (await ask.ShowAsync() != ContentDialogResult.Primary) return;
@@ -238,11 +246,11 @@ public sealed partial class SettingsPage : UserControl, IPage
         try
         {
             await Service.Do("history.delete");
-            DeleteHistoryCaption.Text = "Deleted. What's recorded from now on shows as usual.";
+            DeleteHistoryCaption.Text = L.T("Deleted. What's recorded from now on shows as usual.");
         }
         catch (Exception ex) when (Service.IsOffline(ex) || ex is ServiceException)
         {
-            DeleteHistoryCaption.Text = $"Couldn't delete it: {ex.Message}";
+            DeleteHistoryCaption.Text = L.F("Couldn't delete it: {0}", L.T(ex.Message));
         }
         finally { DeleteHistoryButton.IsEnabled = true; }
     }
@@ -280,8 +288,8 @@ public sealed partial class SettingsPage : UserControl, IPage
     }
 
     private void OnTestNotify(object sender, RoutedEventArgs e) =>
-        App.Current.Notify("Notifications are working",
-            "This is how Glass-Rea tells you about new apps, new devices and data limits. Click one to see it on the Alerts page.",
+        App.Current.Notify(L.T("Notifications are working"),
+            L.T("This is how Glass-Rea tells you about new apps, new devices and data limits. Click one to see it on the Alerts page."),
             evenWhenOff: true);
 
     private async void OnPriority(int index)
@@ -291,11 +299,10 @@ public sealed partial class SettingsPage : UserControl, IPage
         var error = await Save(new() { [SettingKeys.Priority] = value });
         var self = Priority.ApplyToSelf(value);
         PriorityNote.Text = error ?? (self
-            ? index == 0 ? "Saved. Glass-Rea runs at normal priority." : $"Saved. Windows now gives Glass-Rea {PriorityLabel(index)} priority."
-            : "Saved for the service, but Windows refused it for this window.");
+            ? L.T(index switch { 0 => "Saved. Glass-Rea runs at normal priority.", 1 => "Saved. Windows now gives Glass-Rea above normal priority.", _ => "Saved. Windows now gives Glass-Rea high priority." })
+            : L.T("Saved for the service, but Windows refused it for this window."));
     }
 
-    private static string PriorityLabel(int index) => index == 1 ? "above normal" : "high";
 
     // ---------- appearance (kept on this PC, applied at once) ----------
 
@@ -318,14 +325,14 @@ public sealed partial class SettingsPage : UserControl, IPage
         };
         var b = new Button
         {
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { dot, new TextBlock { Text = p.Name } } },
+            Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { dot, new TextBlock { Text = L.T(p.Name) } } },
             CornerRadius = new CornerRadius(17),
             Padding = new Thickness(7, 4, 12, 4),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
         };
-        AutomationProperties.SetName(b, $"{p.Name} accent");
+        AutomationProperties.SetName(b, L.F("{0} accent", L.T(p.Name)));
         b.Click += (_, _) => Appearance.Update(s => { s.Palette = p.Key; s.FollowWindowsAccent = false; });
         _swatches[p.Key] = b;
         return b;
@@ -380,22 +387,22 @@ public sealed partial class SettingsPage : UserControl, IPage
     /// <summary>The same controls as RealGlass's, in its order (Frosting is Blur, Glass opacity the inverse of Glass).</summary>
     private static readonly GlassSetting[] GlassSettings =
     [
-        new("Chromatic aberration", "Splits light into its colours at the edge, like a prism", 0, 100,
+        new(L.T("Chromatic aberration"), L.T("Splits light into its colours at the edge, like a prism"), 0, 100,
             s => s.Aberration, (s, v) => s.Aberration = v, Number),
-        new("Frosting", "How much the glass softens what's behind it", 0, 100, s => s.Blur, (s, v) => s.Blur = v, Number),
-        new("Glass opacity", "How solid the glass and the cards are", 0, 100,
+        new(L.T("Frosting"), L.T("How much the glass softens what's behind it"), 0, 100, s => s.Blur, (s, v) => s.Blur = v, Number),
+        new(L.T("Glass opacity"), L.T("How solid the glass and the cards are"), 0, 100,
             s => 100 - s.Glass, (s, v) => s.Glass = 100 - v, Percent),
-        new("Light strength", "How brightly the edge catches the light", 0, 300, s => s.Light, (s, v) => s.Light = v, Percent),
-        new("Edge smoothness", "How softly the glass fades in at its edge", 0, 100, s => s.Softness, (s, v) => s.Softness = v, Percent),
-        new("Refraction index", "How strongly the edge bends what's behind it. Glass is 1.50, diamond 2.42", 110, 250,
+        new(L.T("Light strength"), L.T("How brightly the edge catches the light"), 0, 300, s => s.Light, (s, v) => s.Light = v, Percent),
+        new(L.T("Edge smoothness"), L.T("How softly the glass fades in at its edge"), 0, 100, s => s.Softness, (s, v) => s.Softness = v, Percent),
+        new(L.T("Refraction index"), L.T("How strongly the edge bends what's behind it. Glass is 1.50, diamond 2.42"), 110, 250,
             s => s.Ior, (s, v) => s.Ior = v, v => (v / 100.0).ToString("0.00", CultureInfo.InvariantCulture)),
-        new("Corner radius", "How round the corners are, as a share of each shape's own", 0, 100,
+        new(L.T("Corner radius"), L.T("How round the corners are, as a share of each shape's own"), 0, 100,
             s => s.Corners, (s, v) => s.Corners = v, Percent),
-        new("Specular shininess", "Higher makes the highlight smaller and sharper", 1, 100,
+        new(L.T("Specular shininess"), L.T("Higher makes the highlight smaller and sharper"), 1, 100,
             s => s.Shininess, (s, v) => s.Shininess = v, Number),
-        new("Thickness", "How tall the edge stands. Thicker glass bends light further", 10, 300,
+        new(L.T("Thickness"), L.T("How tall the edge stands. Thicker glass bends light further"), 10, 300,
             s => s.Thickness, (s, v) => s.Thickness = v, Percent),
-        new("Tint strength", "How much the tint colour shows", 0, 100, s => s.Tint, (s, v) => s.Tint = v, Percent),
+        new(L.T("Tint strength"), L.T("How much the tint colour shows"), 0, 100, s => s.Tint, (s, v) => s.Tint = v, Percent),
     ];
 
     private void BuildGlassControls()
@@ -448,8 +455,8 @@ public sealed partial class SettingsPage : UserControl, IPage
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
         };
-        AutomationProperties.SetName(pick, "Tint colour");
-        return Cell("Tint colour", "What the glass is tinted with", null, pick);
+        AutomationProperties.SetName(pick, L.T("Tint colour"));
+        return Cell(L.T("Tint colour"), L.T("What the glass is tinted with"), null, pick);
     }
 
     private static Border Cell(string label, string caption, TextBlock? value, FrameworkElement control)
@@ -491,13 +498,13 @@ public sealed partial class SettingsPage : UserControl, IPage
             System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{zip}\"");
             var body = $"What happened (and roughly when):\r\n\r\n\r\n\r\nThe logs are attached: {Path.GetFileName(zip)}";
             await Windows.System.Launcher.LaunchUriAsync(new Uri($"mailto:{LogsTo}?subject={Uri.EscapeDataString($"Glass-Rea {Updater.Current.ToString(3)} logs")}&body={Uri.EscapeDataString(body)}"));
-            ShowLogs(InfoBarSeverity.Informational, "Attach the file Explorer is showing",
-                $"Your email app should have opened a message to {LogsTo}. Drag {Path.GetFileName(zip)} into it, say what happened, and send it.");
+            ShowLogs(InfoBarSeverity.Informational, L.T("Attach the file Explorer is showing"),
+                L.F("Your email app should have opened a message to {0}. Drag {1} into it, say what happened, and send it.", LogsTo, Path.GetFileName(zip)));
         }
         catch (Exception ex)
         {
             Log.Error("Settings", "Couldn't prepare the logs to email", ex);
-            ShowLogs(InfoBarSeverity.Error, "Couldn't prepare the logs", ex.Message);
+            ShowLogs(InfoBarSeverity.Error, L.T("Couldn't prepare the logs"), ex.Message);
         }
         finally { SendLogsButton.IsEnabled = true; }
     }
@@ -508,16 +515,16 @@ public sealed partial class SettingsPage : UserControl, IPage
         try
         {
             var picker = new Windows.Storage.Pickers.FileSavePicker { SuggestedFileName = LogsFileName(), SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.Desktop };
-            picker.FileTypeChoices.Add("Zip file", [".zip"]);
+            picker.FileTypeChoices.Add(L.T("Zip file"), [".zip"]);
             WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(MainWindow.Instance));
             if (await picker.PickSaveFileAsync() is not { } target) return;
             await Task.Run(() => { using var file = File.Create(target.Path); Log.Bundle(file, _serviceVersion); });
-            ShowLogs(InfoBarSeverity.Success, "Logs saved", target.Path);
+            ShowLogs(InfoBarSeverity.Success, L.T("Logs saved"), target.Path);
         }
         catch (Exception ex)
         {
             Log.Error("Settings", "Couldn't save the logs", ex);
-            ShowLogs(InfoBarSeverity.Error, "Couldn't save the logs", ex.Message);
+            ShowLogs(InfoBarSeverity.Error, L.T("Couldn't save the logs"), ex.Message);
         }
         finally { SaveLogsButton.IsEnabled = true; }
     }
@@ -553,12 +560,12 @@ public sealed partial class SettingsPage : UserControl, IPage
         var status = await Service.Call<ServiceStatus>("status");
         _serviceVersion = status.Version;
         var allowed = status.Permissions;
-        var recording = status.Capturing ? $"Recording since {Fmt.DateTime(status.TrackingSince)}."
-            : allowed is { Usage: false } ? $"Not recording: {PermissionText.OffTitle(Feature.Usage)}."
-            : $"Not recording: {status.CaptureError ?? "starting"}.";
+        var recording = status.Capturing ? L.F("Recording since {0}.", Fmt.DateTime(status.TrackingSince))
+            : allowed is { Usage: false } ? L.F("Not recording: {0}.", PermissionText.OffTitle(Feature.Usage))
+            : L.F("Not recording: {0}.", status.CaptureError ?? L.T("starting"));
         var history = allowed is { History: false } && status.HistoryImport == "pending"
-            ? PermissionText.OffTitle(Feature.History) : status.HistoryImport;
-        ServiceText.Text = $"{recording}\nWindows history: {history}.\nData is kept in C:\\ProgramData\\Glass-Rea.";
+            ? PermissionText.OffTitle(Feature.History) : HistoryState(status.HistoryImport);
+        ServiceText.Text = $"{recording}\n{L.F("Windows history: {0}.", history)}\n{L.F("Data is kept in {0}.", @"C:\ProgramData\Glass-Rea")}";
         // A service older than 1.2.8 asks nothing and can't delete history.
         PermissionsCard.Visibility = allowed is null ? Visibility.Collapsed : Visibility.Visible;
         ShowNetworks();
@@ -571,12 +578,13 @@ public sealed partial class SettingsPage : UserControl, IPage
         NewAppBox.IsOn = s.GetValueOrDefault(SettingKeys.AlertNewApp) == "true";
         NewDeviceBox.IsOn = s.GetValueOrDefault(SettingKeys.AlertNewDevice) == "true";
         PresenceBox.IsOn = s.GetValueOrDefault(SettingKeys.AlertDevicePresence) == "true";
-        TunnelBox.Text = s.GetValueOrDefault(SettingKeys.TunnelProcesses, "");
+        TunnelBox.Text = string.Join(", ", TunnelProcesses.Own(s.GetValueOrDefault(SettingKeys.TunnelProcesses)));
+        KnownTunnels.Text = L.F("Known already: {0}.", L.List(TunnelProcesses.Shown(WindowsRegion.Current()).Select(k => k.Name)));
         PriorityPick.SelectedIndex = Math.Max(0, Array.IndexOf(PriorityValues, s.GetValueOrDefault(SettingKeys.Priority)));
         var day = Cycle.ParseMonthDay(s.GetValueOrDefault(SettingKeys.MonthStartDay));
         MonthDayPick.SelectedIndex = day - 1;
         WeekPick.SelectedIndex = Math.Max(0, Array.IndexOf(Cycle.WeekStarts, Cycle.ParseWeekStart(s.GetValueOrDefault(SettingKeys.WeekStart))));
-        MonthlyResetText.Text = $"Starts again on the {Cycle.Ordinal(day)}";
+        MonthlyResetText.Text = L.F("Starts again on the {0}", L.Ordinal(day));
         _loading = false;
         _loaded = true;
     }
@@ -602,9 +610,9 @@ public sealed partial class SettingsPage : UserControl, IPage
     {
         var notes = new List<string>();
         if (NetworkKinds.Display(n.Kind) is { } kind) notes.Add(kind);
-        notes.Add(n.Current ? "connected now" : $"last used {Fmt.Ago(n.LastSeen)}");
-        if (!string.IsNullOrWhiteSpace(n.CustomName) && n.Name.Length > 0) notes.Add($"Windows calls it {n.Name}");
-        var text = string.Join(", ", notes);
+        notes.Add(n.Current ? L.T("connected now") : L.F("last used {0}", Fmt.Ago(n.LastSeen)));
+        if (!string.IsNullOrWhiteSpace(n.CustomName) && n.Name.Length > 0) notes.Add(L.F("Windows calls it {0}", n.Name));
+        var text = L.List(notes);
         return char.ToUpperInvariant(text[0]) + text[1..];
     }
 
@@ -617,9 +625,9 @@ public sealed partial class SettingsPage : UserControl, IPage
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             Content = new FontIcon { Glyph = "\uE70F", FontSize = 13, Foreground = (Brush)Application.Current.Resources["TextSecondaryBrush"] },
         };
-        AutomationProperties.SetName(rename, $"Rename {name}");
-        ToolTipService.SetToolTip(rename, "Rename");
-        rename.Click += (_, _) => RenameFlyout.Show(rename, n.CustomName ?? "", n.Name, "Use Windows' name", NetworkLabel.MaxNameLength,
+        AutomationProperties.SetName(rename, L.F("Rename {0}", name));
+        ToolTipService.SetToolTip(rename, L.T("Rename"));
+        rename.Click += (_, _) => RenameFlyout.Show(rename, n.CustomName ?? "", n.Name, L.T("Use Windows' name"), NetworkLabel.MaxNameLength,
             text => Service.Do("network.rename", settings: new() { ["name"] = text }, network: n.Id),
             async () => { Networks.Use(await Service.Call<List<NetworkInfo>>("networks")); ShowNetworks(); });
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -645,9 +653,9 @@ public sealed partial class SettingsPage : UserControl, IPage
         };
         var error = await Save(values);
         if (error is null) Periods.Use(values);
-        MonthlyResetText.Text = $"Starts again on the {Cycle.Ordinal(day)}";
+        MonthlyResetText.Text = L.F("Starts again on the {0}", L.Ordinal(day));
         var (from, to, _) = Periods.Range(Periods.Kind.Month, DateTime.Today);
-        CycleNote.Text = error ?? $"Saved. This month now runs {Fmt.Date(from)} to {Fmt.Date(to - 86400)}. A reset day of 29 to 31 falls on the last day of shorter months.";
+        CycleNote.Text = error ?? L.F("Saved. This month now runs {0} to {1}. A reset day of 29 to 31 falls on the last day of shorter months.", Fmt.Date(from), Fmt.Date(to - 86400));
     }
 
     private static string ToGb(string? bytes) => long.TryParse(bytes, out var b) && b > 0 ? Fmt.Number(b / Gb) : "";
@@ -656,7 +664,7 @@ public sealed partial class SettingsPage : UserControl, IPage
     {
         error = null;
         if (string.IsNullOrWhiteSpace(text)) return "0";
-        if (!Fmt.TryParseNumber(text, out var gb) || gb < 0) { error = $"\"{text.Trim()}\" isn't a number of GB. Use digits, like 50 or 2.5."; return null; }
+        if (!Fmt.TryParseNumber(text, out var gb) || gb < 0) { error = L.F("\"{0}\" isn't a number of GB. Use digits, like 50 or 2.5.", text.Trim()); return null; }
         return ((long)Math.Round(gb * Gb)).ToString(CultureInfo.InvariantCulture);
     }
 
@@ -670,7 +678,7 @@ public sealed partial class SettingsPage : UserControl, IPage
         DailyBox.Text = ToGb(daily);
         MonthlyBox.Text = ToGb(monthly);
         LimitsNote.Text = await Save(new() { [SettingKeys.DailyLimit] = daily!, [SettingKeys.MonthlyLimit] = monthly! })
-            ?? "Saved. Counted as your internet provider counts it, a VPN's overhead included, on every network together; leave empty for no limit.";
+            ?? L.T("Saved. Counted as your internet provider counts it, a VPN's overhead included, on every network together; leave empty for no limit.");
     }
 
     private async void OnAlerts(object sender, RoutedEventArgs e)
@@ -687,15 +695,37 @@ public sealed partial class SettingsPage : UserControl, IPage
     private async void OnTunnels(object sender, RoutedEventArgs e)
     {
         if (_loading || !_loaded) return;
-        var list = string.Join(",", TunnelBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-        TunnelBox.Text = list.Replace(",", ", ");
-        TunnelNote.Text = await Save(new() { [SettingKeys.TunnelProcesses] = list }) ?? "Saved.";
+        var typed = TunnelBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var refused = typed.Where(n => !TunnelProcesses.Usable(n)).ToArray();
+        var own = TunnelProcesses.Own(string.Join(",", typed));
+        TunnelBox.Text = string.Join(", ", own);
+        TunnelNote.Text = await Save(new() { [SettingKeys.TunnelProcesses] = string.Join(",", own) })
+            ?? (refused.Length > 0
+                ? L.F("Saved, without {0}: a * needs at least 3 letters of the name beside it, and a file name has no folder.", string.Join(", ", refused))
+                : L.T("Saved."));
+    }
+
+    /// <summary>The history import's state as the service reports it, in the chosen language.</summary>
+    private static string HistoryState(string state)
+    {
+        if (state.StartsWith("Failed: ", StringComparison.Ordinal)) return L.F("Failed: {0}", state["Failed: ".Length..]);
+        var imported = System.Text.RegularExpressions.Regex.Match(state, @"^Imported: (\d+) apps, history from (\d{4}-\d{2}-\d{2})$");
+        return imported.Success ? L.F("Imported: {0} apps, history from {1}", imported.Groups[1].Value, imported.Groups[2].Value) : L.T(state);
+    }
+
+    /// <summary>Settings > General > Language: kept for this Windows user, and Glass-Rea opens again in it.</summary>
+    private void OnLanguage(int index)
+    {
+        var language = index == 1 ? L.Chinese : L.English;
+        if (language == L.Current) return;
+        Preferences.Update(s => s.Language = language);
+        App.Current.Restart();
     }
 
     /// <summary>Saves to the service. Returns an error message, or null when it worked.</summary>
     private static async Task<string?> Save(Dictionary<string, string> values)
     {
         try { await Service.Do("settings.set", settings: values); return null; }
-        catch (Exception ex) { return $"Couldn't save: {ex.Message}"; }
+        catch (Exception ex) { return L.F("Couldn't save: {0}", L.T(ex.Message)); }
     }
 }

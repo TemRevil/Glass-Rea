@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Setup.Installer;
 
@@ -16,7 +17,7 @@ public static class FolderDialog
             dialog.GetOptions(out var options);
             dialog.SetOptions(options | FosPickFolders | FosForceFileSystem | FosNoChangeDir);
             dialog.SetTitle(title);
-            dialog.SetOkButtonLabel("Use this folder");
+            dialog.SetOkButtonLabel(L.T("Use this folder"));
             var start = Directory.Exists(startIn) ? startIn : Path.GetDirectoryName(startIn);
             if (start is not null && SHCreateItemFromParsingName(start, 0, typeof(IShellItem).GUID, out var item) == 0)
                 dialog.SetFolder(item);

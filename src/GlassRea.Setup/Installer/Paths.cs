@@ -1,4 +1,5 @@
 using System.Reflection;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Setup.Installer;
 
@@ -55,12 +56,12 @@ public static class Paths
     {
         problem = null;
         var full = Path.GetFullPath(picked.Trim()).TrimEnd(Path.DirectorySeparatorChar);
-        if (full.StartsWith(@"\\", StringComparison.Ordinal)) { problem = "Pick a folder on this PC. The recording service starts before network drives connect."; return null; }
+        if (full.StartsWith(@"\\", StringComparison.Ordinal)) { problem = L.T("Pick a folder on this PC. The recording service starts before network drives connect."); return null; }
         var drive = new DriveInfo(Path.GetPathRoot(full)!);
-        if (drive.DriveType is not DriveType.Fixed) { problem = "Pick a folder on an internal drive. The recording service starts with Windows, before removable drives are ready."; return null; }
+        if (drive.DriveType is not DriveType.Fixed) { problem = L.T("Pick a folder on an internal drive. The recording service starts with Windows, before removable drives are ready."); return null; }
         var target = string.Equals(Path.GetFileName(full), ProductName, StringComparison.OrdinalIgnoreCase) ? full : Path.Combine(full, ProductName);
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        if (target.StartsWith(windows + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) { problem = "Pick a folder outside Windows' own folder."; return null; }
+        if (target.StartsWith(windows + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) { problem = L.T("Pick a folder outside Windows' own folder."); return null; }
         return target;
     }
 }

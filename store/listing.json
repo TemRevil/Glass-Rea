@@ -2,7 +2,7 @@
   "en-us": {
     "title": "Glass-Rea: Data Usage Monitor",
     "shortDescription": "See which apps use your internet data, and stop any of them. Glass-Rea is a free, private data usage monitor and network monitor for Windows: data use per app, live traffic, connections, an app firewall and the devices on your network.",
-    "description": "Glass-Rea is a free data usage monitor for Windows. It shows which apps use your internet, how much each one downloads and uploads by day, week and month, and who they talk to, and lets you block any app's internet access in one click. Set a daily or monthly data limit to stay within a capped plan or a mobile hotspot's allowance.\n\n- Overview: the top apps for a day, week or month, what's moving right now, this month's total and the latest alerts. Older history is imported once from what Windows already keeps.\n- Apps: every app that used the internet, with downloaded, uploaded and total, on one network or all of them.\n- Connections: per app, the hosts it talked to, with their names, bytes in and out, and when last seen.\n- Firewall: block or unblock any app's internet access in one click. Blocks hold while Glass-Rea runs, and uninstalling leaves no app blocked.\n- Devices: the devices on your network, named and recognised, with their maker, kind and system.\n- Alerts: an app going online for the first time, a new device on your network, and daily or monthly data limits.\n- A live strip of the last two minutes on every page, light and dark themes, and a glass look you can tune.\n\nPrivate by design: what it records stays on your PC, and there's no account and no ads. The only thing it ever sends is its short survey, and only if you choose to answer it.\n\nFree and open source (MIT): https://github.com/TemRevil/Glass-Rea",
+    "description": "Glass-Rea is a free data usage monitor for Windows. It shows which apps use your internet, how much each one downloads and uploads by day, week and month, and who they talk to, and lets you block any app's internet access in one click. Set a daily or monthly data limit to stay within a capped plan or a mobile hotspot's allowance.\n\n- Overview: the top apps for a day, week or month, what's moving right now, this month's total and the latest alerts. Older history is imported once from what Windows already keeps.\n- Apps: every app that used the internet, with downloaded, uploaded and total, on one network or all of them.\n- Connections: per app, the hosts it talked to, with their names, bytes in and out, and when last seen.\n- Firewall: block or unblock any app's internet access in one click. Blocks hold while Glass-Rea runs, and uninstalling leaves no app blocked.\n- Devices: the devices on your network, named and recognised, with their maker, kind and system.\n- Alerts: an app going online for the first time, a new device on your network, and daily or monthly data limits.\n- VPNs and proxy tools (WireGuard, OpenVPN, V2Ray, Xray, sing-box, Clash's mihomo and more) are counted once, not twice.\n- A live strip of the last two minutes on every page, light and dark themes, and a glass look you can tune.\n- In English and Simplified Chinese.\n\nPrivate by design: what it records stays on your PC, and there's no account and no ads. The only thing it ever sends is its short survey, and only if you choose to answer it.\n\nFree and open source (MIT): https://github.com/TemRevil/Glass-Rea",
     "features": [
       "Data usage per app, by day, week and month",
       "Block any app's internet access in one click",
@@ -21,6 +21,31 @@
       "bandwidth monitor",
       "app firewall",
       "data limit"
+    ]
+  },
+  "zh-cn": {
+    "title": "Glass-Rea：流量监控",
+    "shortDescription": "看清哪些应用在用你的网络流量，并可阻止其中任何一个。Glass-Rea 是一款免费、注重隐私的 Windows 流量监控和网络监视工具：按应用统计用量、实时流量、连接、应用防火墙，以及你网络上的设备。",
+    "description": "Glass-Rea 是一款免费的 Windows 流量监控工具。它会显示哪些应用在使用你的网络、每个应用按日、周、月下载和上传了多少，以及它们在和谁通信，还能一键阻止任何应用联网。设置每日或每月流量限额，就不会超出套餐或移动热点的额度。\n\n- 概览：某一天、一周或一个月的热门应用、此刻正在传输的内容、本月总量和最新提醒。更早的记录会从 Windows 已保存的数据中导入一次。\n- 应用：所有使用过网络的应用，包括已下载、已上传和总量，可按某个网络或全部网络查看。\n- 连接：每个应用通信过的主机，包括名称、收发字节数和上次出现的时间。\n- 防火墙：一键阻止或允许任何应用联网。Glass-Rea 运行期间阻止一直有效，卸载后不会留下任何被阻止的应用。\n- 设备：你网络上的设备，带名称和识别结果，包括厂商、类型和系统。\n- 提醒：应用第一次联网、网络上出现新设备，以及每日或每月流量限额。\n- VPN 和代理工具（WireGuard、OpenVPN、V2Ray、Xray、sing-box、Clash 的 mihomo 等）只计算一次，不会重复计算。\n- 每个页面都有最近两分钟的实时曲线，支持浅色和深色主题，玻璃外观可以自己调节。\n- 支持简体中文和英文。\n\n注重隐私：记录的内容只保存在你的电脑上，不需要账户，也没有广告。它唯一会发送的是一份简短问卷，而且只有你选择回答时才会发送。\n\n免费开源（MIT）：https://github.com/TemRevil/Glass-Rea",
+    "features": [
+      "按日、周、月统计每个应用的流量",
+      "一键阻止任何应用联网",
+      "每个应用连接的远程主机及其域名",
+      "你网络上的设备，带名称和识别结果",
+      "流量限额和新应用提醒",
+      "按网络统计用量（Wi-Fi 按名称）",
+      "导入 Windows 已保存的历史记录",
+      "VPN 和代理只计算一次",
+      "浅色和深色主题，玻璃外观可调"
+    ],
+    "keywords": [
+      "glass rea",
+      "流量监控",
+      "网速监控",
+      "应用流量统计",
+      "网络监控",
+      "应用防火墙",
+      "流量限额"
     ]
   }
 }

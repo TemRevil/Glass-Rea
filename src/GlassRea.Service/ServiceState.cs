@@ -23,7 +23,7 @@ public sealed class ServiceState(Database db, Permissions? permissions = null)
         [SettingKeys.AlertNewApp] = "true",
         [SettingKeys.AlertNewDevice] = "true",
         [SettingKeys.AlertDevicePresence] = "false",
-        [SettingKeys.TunnelProcesses] = string.Join(",", TunnelProcesses.Defaults),
+        [SettingKeys.TunnelProcesses] = "", // the person's own; the known ones are always matched
         [SettingKeys.Priority] = Priority.Normal,
         [SettingKeys.MonthStartDay] = Cycle.DefaultMonthDay.ToString(System.Globalization.CultureInfo.InvariantCulture),
         [SettingKeys.WeekStart] = Cycle.WeekStartKey(Cycle.DefaultWeekStart),
@@ -35,8 +35,7 @@ public sealed class ServiceState(Database db, Permissions? permissions = null)
 
     public long Number(string key) => long.TryParse(Setting(key), out var n) ? n : 0;
 
-    public string[] TunnelNames() =>
-        Setting(SettingKeys.TunnelProcesses).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    public string[] TunnelNames() => TunnelProcesses.Names(Setting(SettingKeys.TunnelProcesses));
 
     /// <summary>The first hour live capture covered. Windows history is only imported before it, so nothing is counted twice.</summary>
     public long FirstLiveHour => long.TryParse(db.GetSetting(SettingKeys.FirstEtwHour), out var h) ? h : 0;

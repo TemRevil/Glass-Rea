@@ -113,10 +113,9 @@ public sealed partial class DeviceScanner(Database db, ServiceState state, Permi
             // A merge rests on a name the device chose, which anyone can copy, so it's reported like a new device.
             if ((db.SaveDevice(device) || was is not null) && !firstScan && state.Flag(SettingKeys.AlertNewDevice))
             {
-                var (title, body) = was is null
-                    ? AlertText.NewDevice(DeviceLabel.For(device), device.Ip, mac)
-                    : AlertText.DeviceNewAddress(DeviceLabel.For(device), device.Ip, mac);
-                db.AddAlert("new_device", title, body, now);
+                var args = AlertText.NewDeviceArgs(device, moved: was is not null);
+                var (title, body) = AlertText.Of("new_device", args);
+                db.AddAlert("new_device", title, body, now, args);
             }
         }
 
@@ -125,11 +124,10 @@ public sealed partial class DeviceScanner(Database db, ServiceState state, Permi
         {
             db.SetAway(change.Device.Mac, !change.Back);
             if (!presence || !change.Alert) continue;
-            var name = DeviceLabel.For(change.Device);
-            var (title, body) = change.Back
-                ? AlertText.DeviceBack(name, present[change.Device.Mac], now - change.Device.LastSeen)
-                : AlertText.DeviceLeft(name, change.Device.Ip, now - change.Device.LastSeen);
-            db.AddAlert(change.Back ? "device_back" : "device_left", title, body, now);
+            var kind = change.Back ? "device_back" : "device_left";
+            var args = AlertText.PresenceArgs(change.Device, change.Back ? present[change.Device.Mac] : change.Device.Ip, now - change.Device.LastSeen);
+            var (title, body) = AlertText.Of(kind, args);
+            db.AddAlert(kind, title, body, now, args);
         }
         db.PruneDeviceHints(now);
         Interlocked.Exchange(ref state.LastDeviceScan, now);

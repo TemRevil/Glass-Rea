@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace GlassRea.Core.Alerts;
 
-public sealed record LimitCrossing(string PeriodKey, int Percent, string Title, string Body);
+public sealed record LimitCrossing(string PeriodKey, int Percent, string Title, string Body, string[] Args);
 
 /// <summary>
 /// Turns "used so far" against a limit into at most one alert per threshold per period.
@@ -21,8 +21,9 @@ public static class LimitTracker
             var key = $"{period}:{t}";
             if (used * 100 < limit * t || fired.Contains(key)) continue;
             fired.Add(key);
-            var (title, body) = AlertText.Limit(periodLabel, t, used, limit, monthDay);
-            result.Add(new LimitCrossing(key, t, title, body));
+            var args = AlertText.LimitArgs(periodLabel, t, used, limit, monthDay);
+            var (title, body) = AlertText.Of("limit", args);
+            result.Add(new LimitCrossing(key, t, title, body, args));
         }
         return result;
     }
