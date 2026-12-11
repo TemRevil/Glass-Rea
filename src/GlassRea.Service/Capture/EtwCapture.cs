@@ -28,7 +28,7 @@ public sealed class EtwCapture(UsageAccumulator usage, ProcessResolver resolver,
     private volatile HashSet<IPAddress> _localAddresses = LocalAddresses(tunnelsOnly: false);
     private volatile HashSet<IPAddress> _tunnelAddresses = LocalAddresses(tunnelsOnly: true);
     private volatile TunnelPorts _tunnelPorts = TunnelPorts.None;
-    private long _tunnelPortsAt = long.MinValue;
+    private long _tunnelPortsAt = Never;
     private bool? _portsSwapped;
     private static readonly ConcurrentDictionary<int, bool> Outbound = new()
     {
@@ -123,15 +123,19 @@ public sealed class EtwCapture(UsageAccumulator usage, ProcessResolver resolver,
         usage.Add(app, time, size, outbound, remote, _tunnelAddresses.Contains(Plain(mine)));
     }
 
+    internal const long Never = -1;
+    internal static bool IntervalElapsed(long now, long last, long intervalMs) => last < 0 || now - last > intervalMs;
+
     /// <summary>
     /// Traffic inside this PC is ignored, except an app talking to a VPN's local proxy or DNS (WARP in proxy mode,
     /// or its DNS on 127.0.2.2): that is the app's internet use, which the VPN then carries as its own.
     /// </summary>
     private void OnLoopback(TraceEvent e, AppIdentity app, DateTimeOffset time, long size, bool outbound)
     {
-        if (Environment.TickCount64 - Interlocked.Read(ref _tunnelPortsAt) > 15_000)
+        var now = Environment.TickCount64;
+        if (IntervalElapsed(now, Interlocked.Read(ref _tunnelPortsAt), 15_000))
         {
-            Interlocked.Exchange(ref _tunnelPortsAt, Environment.TickCount64);
+            Interlocked.Exchange(ref _tunnelPortsAt, now);
             try { _tunnelPorts = TunnelPorts.From(Native.LocalSockets(), pid => resolver.Resolve(pid).IsTunnel); }
             catch (Exception ex) { log.LogDebug(ex, "Could not read the socket tables"); }
         }
