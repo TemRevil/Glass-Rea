@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.16
 
 - Glass-Rea can ask new questions without an update: now and then a short set of questions, offered once as a Windows notification and then in a bar in the window (a week apart, three times at most), in English or Chinese. The app looks for new questions once a day; Settings > Notifications > Questions to improve Glass-Rea turns that off, and it starts off if you told the survey you'd rather not be asked. Answers are sent only when you click Send (PRIVACY.md).
 
