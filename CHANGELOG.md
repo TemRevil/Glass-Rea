@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.17
+
+- A simpler window with five pages: Overview, Apps, Devices, Alerts and Settings. Connections and Firewall are part of Apps now: click an app to see who it talked to and to block it, or use its Internet switch in the list.
+- Less text on screen: settings, columns and cards show a short label, and the (i) beside it explains more, by mouse, keyboard or touch.
+- Lists are tables whose columns line up under their titles. Devices shows whether each device is online as a badge, and keeps Rename and Forget in each row's menu.
+
 ## 1.2.16
 
 - Glass-Rea can ask new questions without an update: now and then a short set of questions, offered once as a Windows notification and then in a bar in the window (a week apart, three times at most), in English or Chinese. The app looks for new questions once a day; Settings > Notifications > Questions to improve Glass-Rea turns that off, and it starts off if you told the survey you'd rather not be asked. Answers are sent only when you click Send (PRIVACY.md).
