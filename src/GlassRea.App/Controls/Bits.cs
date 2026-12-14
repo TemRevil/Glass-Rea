@@ -192,6 +192,15 @@ public sealed class PeriodPicker : StackPanel
         return b;
     }
 
+    /// <summary>Shows the same period as <paramref name="other"/>, without raising <see cref="Changed"/>.</summary>
+    public void Match(PeriodPicker other)
+    {
+        Kind = other.Kind;
+        _anchor = DateTimeOffset.FromUnixTimeSeconds(other.From).LocalDateTime.Date;
+        _kind.SelectedIndex = (int)Kind;
+        Update(raise: false);
+    }
+
     private void Update(bool raise = true)
     {
         (From, To, Label) = Periods.Range(Kind, _anchor);
@@ -314,5 +323,43 @@ public static class RenameFlyout
         box.KeyDown += async (_, k) => { if (k.Key == Windows.System.VirtualKey.Enter) { k.Handled = true; await Apply(box.Text); } };
         flyout.Opened += (_, _) => { box.Focus(FocusState.Programmatic); box.SelectAll(); };
         flyout.ShowAt(at);
+    }
+}
+
+/// <summary>
+/// The small (i) beside a label: what the label doesn't say, shown as a tooltip on hover or keyboard focus and in a
+/// flyout on click. Labels stay short; the explanation lives here (AGENTS.md, "Words on screen").
+/// </summary>
+public sealed class InfoTip : Button
+{
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(InfoTip),
+        new PropertyMetadata("", (d, _) => ((InfoTip)d).Show()));
+
+    public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+
+    private readonly TextBlock _words = new() { TextWrapping = TextWrapping.Wrap, MaxWidth = 320 };
+
+    public InfoTip()
+    {
+        Content = new FontIcon { Glyph = "\uE946", FontSize = 12 };
+        Width = Height = 22;
+        Padding = new Thickness(0);
+        MinWidth = 0;
+        MinHeight = 0;
+        VerticalAlignment = VerticalAlignment.Center;
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        BorderThickness = new Thickness(0);
+        CornerRadius = new CornerRadius(11);
+        Foreground = (Brush)Application.Current.Resources["TextSecondaryBrush"];
+        Flyout = new Flyout { Content = _words };
+        Show();
+    }
+
+    private void Show()
+    {
+        _words.Text = Text;
+        ToolTipService.SetToolTip(this, string.IsNullOrEmpty(Text) ? null : Text);
+        AutomationProperties.SetName(this, Text);
+        Visibility = string.IsNullOrEmpty(Text) ? Visibility.Collapsed : Visibility.Visible;
     }
 }

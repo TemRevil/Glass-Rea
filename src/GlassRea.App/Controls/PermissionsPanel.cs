@@ -22,6 +22,8 @@ public sealed partial class PermissionsPanel : UserControl
     /// </summary>
     public bool Deferred { get; set; }
 
+    private readonly List<(TextBlock Why, InfoTip Tip)> _reasons = [];
+
     /// <summary>What the switches show now.</summary>
     public Dictionary<Feature, bool> Chosen() => _switches.ToDictionary(s => s.Key, s => s.Value.IsOn);
 
@@ -40,9 +42,16 @@ public sealed partial class PermissionsPanel : UserControl
             };
             _switches[f] = toggle;
 
+            // Settings shows the reason behind an (i); the permission screen, where the choice is made, spells it out.
+            var why = new TextBlock { Text = PermissionText.Why(f), Style = Resource("Caption"), TextWrapping = TextWrapping.Wrap };
+            var tip = new InfoTip { Text = PermissionText.Why(f) };
+            var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            title.Children.Add(new TextBlock { Text = PermissionText.Title(f), VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(tip);
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            text.Children.Add(new TextBlock { Text = PermissionText.Title(f) });
-            text.Children.Add(new TextBlock { Text = PermissionText.Why(f), Style = Resource("Caption"), TextWrapping = TextWrapping.Wrap });
+            text.Children.Add(title);
+            text.Children.Add(why);
+            _reasons.Add((why, tip));
             var row = new Grid { ColumnSpacing = 12 };
             row.ColumnDefinitions.Add(new ColumnDefinition());
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -52,7 +61,16 @@ public sealed partial class PermissionsPanel : UserControl
             rows.Children.Add(new Border { Style = Resource("Row"), Child = row });
         }
         Content = rows;
-        Loaded += (_, _) => { PermissionState.Changed += Show; Show(); };
+        Loaded += (_, _) =>
+        {
+            foreach (var (why, tip) in _reasons)
+            {
+                why.Visibility = Deferred ? Visibility.Visible : Visibility.Collapsed;
+                tip.Visibility = Deferred ? Visibility.Collapsed : Visibility.Visible;
+            }
+            PermissionState.Changed += Show;
+            Show();
+        };
         Unloaded += (_, _) => PermissionState.Changed -= Show;
     }
 

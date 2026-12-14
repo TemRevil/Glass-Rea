@@ -21,22 +21,21 @@
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7E8;" FontSize="15" /><TextBlock Text="{l:Tr Text='Startup'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE7E8;" FontSize="15" /><TextBlock Text="{l:Tr Text='Startup'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text=&quot;Recording runs whether this window is open or not, for what's on under Permissions.&quot;}" /></StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Start with Windows'}" /><TextBlock x:Name="StartupCaption" Text="{l:Tr Text='Opens when you sign in'}" Style="{StaticResource Caption}" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Start with Windows'}" /><TextBlock x:Name="StartupCaption" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed" /></StackPanel>
                                     <ToggleSwitch x:Name="StartupBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnStartup" AutomationProperties.Name="{l:Tr Text='Start with Windows'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Start hidden in the tray'}" /><TextBlock Text="{l:Tr Text='No window at sign-in, just the tray icon'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Start hidden in the tray'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='No window at sign-in, just the tray icon'}" /></StackPanel>
                                     <ToggleSwitch x:Name="StartHiddenBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnStartup" AutomationProperties.Name="{l:Tr Text='Start hidden in the tray'}" />
                                 </Grid>
                             </Border>
-                            <TextBlock Text="{l:Tr Text=&quot;Recording runs whether this window is open or not, for what's on under Permissions.&quot;}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
 
@@ -46,22 +45,21 @@
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Minimize to the tray'}" /><TextBlock Text="{l:Tr Text='Minimizing hides the window from the taskbar'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Minimize to the tray'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Minimizing hides the window from the taskbar'}" /></StackPanel>
                                     <ToggleSwitch x:Name="MinimizeTrayBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnWindowPrefs" AutomationProperties.Name="{l:Tr Text='Minimize to the tray'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Close to the tray'}" /><TextBlock Text="{l:Tr Text='Closing keeps Glass-Rea in the tray'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Close to the tray'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='With Close to the tray off, closing the window quits the app and its notifications. Recording carries on.'}" /></StackPanel>
                                     <ToggleSwitch x:Name="CloseTrayBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnWindowPrefs" AutomationProperties.Name="{l:Tr Text='Close to the tray'}" />
                                 </Grid>
                             </Border>
-                            <TextBlock Text="{l:Tr Text='With Close to the tray off, closing the window quits the app and its notifications. Recording carries on.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Language'}" /><TextBlock Text="{l:Tr Text='Glass-Rea opens again in the language you pick'}" Style="{StaticResource Caption}" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Language'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Glass-Rea opens again in the language you pick'}" /></StackPanel>
                                     <ComboBox x:Name="LanguagePick" Grid.Column="1" MinWidth="110" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Text='Language'}" />
                                 </Grid>
                             </Border>
@@ -70,35 +68,33 @@
 
                     <Border Grid.Column="2" Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D9;" FontSize="15" /><TextBlock Text="{l:Tr Text='Performance'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D9;" FontSize="15" /><TextBlock Text="{l:Tr Text='Performance'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Normal suits most PCs. High can slow games and other apps a little.'}" /></StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Ultra performance'}" /><TextBlock Text="{l:Tr Text='Solid glass, a plain window and no animations, for the least processor while the window is open'}" Style="{StaticResource Caption}" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Ultra performance'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Solid glass, a plain window and no animations, for the least processor while the window is open'}" /></StackPanel>
                                     <ToggleSwitch x:Name="UltraBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnUltra" AutomationProperties.Name="{l:Tr Text='Ultra performance'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <StackPanel Spacing="10">
-                                    <StackPanel><TextBlock Text="{l:Tr Text='Ask Windows for priority'}" /><TextBlock Text="{l:Tr Text='More processor time when the PC is busy, so recording and live numbers keep up'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Ask Windows for priority'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='More processor time when the PC is busy, so recording and live numbers keep up'}" /></StackPanel>
                                     <c:Segmented x:Name="PriorityPick" AutomationProperties.Name="{l:Tr Text='Priority'}" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock x:Name="PriorityNote" Style="{StaticResource Caption}" Text="{l:Tr Text='Normal suits most PCs. High can slow games and other apps a little.'}" />
+                            <TextBlock x:Name="PriorityNote" Style="{StaticResource Caption}" Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
 
                     <!-- What the service may do with its system rights (Controls/PermissionsPanel.cs), and deleting what it recorded. -->
                     <Border x:Name="PermissionsCard" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8D7;" FontSize="15" /><TextBlock Text="{l:Tr Text='Permissions'}" Style="{StaticResource CardTitle}" /></StackPanel>
-                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="{l:Tr Text=&quot;The service runs with system rights and uses them only for what's on here. Turning one off stops it at once; turning off Blocking apps lifts every block.&quot;}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8D7;" FontSize="15" /><TextBlock Text="{l:Tr Text='Permissions'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text=&quot;The service runs with system rights and uses them only for what's on here. Turning one off stops it at once; turning off Blocking apps lifts every block.&quot;}" /></StackPanel>
                             <c:PermissionsPanel />
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Delete history'}" /><TextBlock x:Name="DeleteHistoryCaption" Text="{l:Tr Text='Usage, connections, devices and alerts recorded so far. Settings and blocks stay.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel VerticalAlignment="Center"><StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="{l:Tr Text='Delete history'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Usage, connections, devices and alerts recorded so far. Settings and blocks stay.'}" /></StackPanel><TextBlock x:Name="DeleteHistoryCaption" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed" /></StackPanel>
                                     <Button x:Name="DeleteHistoryButton" Grid.Column="1" Content="{l:Tr Text='Delete history'}" Click="OnDeleteHistory" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
@@ -112,57 +108,55 @@
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEA8F;" FontSize="15" /><TextBlock Text="{l:Tr Text='What to tell you about'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEA8F;" FontSize="15" /><TextBlock Text="{l:Tr Text='What to tell you about'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Data limit warnings are always on once a limit is set, at 80% and at 100%.'}" /></StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='A new app goes online'}" /><TextBlock Text="{l:Tr Text='The first time a program uses the internet'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='A new app goes online'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='The first time a program uses the internet'}" /></StackPanel>
                                     <ToggleSwitch x:Name="NewAppBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnAlerts" AutomationProperties.Name="{l:Tr Text='Alert when a new app goes online'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='A new device joins your network'}" /><TextBlock Text="{l:Tr Text='A phone, laptop or gadget not seen before'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='A new device joins your network'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='A phone, laptop or gadget not seen before'}" /></StackPanel>
                                     <ToggleSwitch x:Name="NewDeviceBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnAlerts" AutomationProperties.Name="{l:Tr Text='Alert when a new device joins'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='A device leaves or comes back'}" /><TextBlock Text="{l:Tr Text='Missing for 15 minutes, then back again'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='A device leaves or comes back'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Missing for 15 minutes, then back again'}" /></StackPanel>
                                     <ToggleSwitch x:Name="PresenceBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnAlerts" AutomationProperties.Name="{l:Tr Text='Alert when a device leaves or comes back'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Questions to improve Glass-Rea'}" /><TextBlock Text="{l:Tr Text='Now and then, a few questions. Glass-Rea looks for new ones once a day.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Questions to improve Glass-Rea'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Now and then, a few questions. Glass-Rea looks for new ones once a day.'}" /></StackPanel>
                                     <ToggleSwitch x:Name="QuestionsBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnQuestions" AutomationProperties.Name="{l:Tr Text='Questions to improve Glass-Rea'}" />
                                 </Grid>
                             </Border>
-                            <TextBlock Text="{l:Tr Text='Data limit warnings are always on once a limit is set, at 80% and at 100%.'}" Style="{StaticResource Caption}" />
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Column="1" Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE91C;" FontSize="15" /><TextBlock Text="{l:Tr Text='Windows notifications'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE91C;" FontSize="15" /><TextBlock Text="{l:Tr Text='Windows notifications'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text=&quot;Windows' Do not disturb and Focus hold them back until you're free.&quot;}" /></StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Show notifications'}" /><TextBlock Text="{l:Tr Text='When off, alerts are only listed on the Alerts page'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Show notifications'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='When off, alerts are only listed on the Alerts page'}" /></StackPanel>
                                     <ToggleSwitch x:Name="ShowNotifyBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnWindowPrefs" AutomationProperties.Name="{l:Tr Text='Show Windows notifications'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Try it'}" /><TextBlock Text="{l:Tr Text='Each one has a short title and a line on what it means'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Try it'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Each one has a short title and a line on what it means'}" /></StackPanel>
                                     <Button x:Name="TestNotifyButton" Grid.Column="1" Content="{l:Tr Text='Send a test'}" VerticalAlignment="Center" Click="OnTestNotify" />
                                 </Grid>
                             </Border>
-                            <TextBlock Text="{l:Tr Text=&quot;Windows' Do not disturb and Focus hold them back until you're free.&quot;}" Style="{StaticResource Caption}" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -174,11 +168,11 @@
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D2;" FontSize="15" /><TextBlock Text="{l:Tr Text='Data limits'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D2;" FontSize="15" /><TextBlock Text="{l:Tr Text='Data limits'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Counts internet traffic on every network together. Leave empty for no limit.'}" /></StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="80" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Daily limit'}" /><TextBlock Text="{l:Tr Text='Starts again at midnight'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Daily limit'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Starts again at midnight'}" /></StackPanel>
                                     <TextBox x:Name="DailyBox" Grid.Column="1" InputScope="Number" TextAlignment="Right" PlaceholderText="{l:Tr Text='None'}" LostFocus="OnLimits" AutomationProperties.Name="{l:Tr Text='Daily limit in GB'}" />
                                     <TextBlock Grid.Column="2" Text="GB" VerticalAlignment="Center" Style="{StaticResource Muted}" />
                                 </Grid>
@@ -191,48 +185,44 @@
                                     <TextBlock Grid.Column="2" Text="GB" VerticalAlignment="Center" Style="{StaticResource Muted}" />
                                 </Grid>
                             </Border>
-                            <TextBlock x:Name="LimitsNote" Style="{StaticResource Caption}" Text="{l:Tr Text='Counts internet traffic on every network together. Leave empty for no limit.'}" />
+                            <TextBlock x:Name="LimitsNote" Style="{StaticResource Caption}" Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Column="1" Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72E;" FontSize="15" /><TextBlock Text="{l:Tr Text='VPNs and proxies'}" Style="{StaticResource CardTitle}" /></StackPanel>
-                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="{l:Tr Text=&quot;A VPN, or a proxy tool your apps go through, takes their traffic and sends it again as its own. Glass-Rea already counts each app by itself, so that copy is the same data twice. It's listed, but never added to your totals.&quot;}" />
-                            <TextBlock x:Name="KnownTunnels" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE72E;" FontSize="15" /><TextBlock Text="{l:Tr Text='VPNs and proxies'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip x:Name="KnownTunnels" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="{l:Tr Text='Other VPN or proxy programs'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='File names, separated by commas. A * stands for any part of a name.'}" /></StackPanel>
                             <TextBox x:Name="TunnelBox" PlaceholderText="{l:Tr Text='myvpn.exe, *proxy-core*'}" LostFocus="OnTunnels" AutomationProperties.Name="{l:Tr Text='Other VPN or proxy programs, comma separated'}" />
-                            <TextBlock x:Name="TunnelNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr Text='Other VPN or proxy programs: file names, separated by commas. A * stands for any part of a name.'}" />
+                            <TextBlock x:Name="TunnelNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Row="1" Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE787;" FontSize="15" /><TextBlock Text="{l:Tr Text='When usage starts again'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE787;" FontSize="15" /><TextBlock Text="{l:Tr Text='When usage starts again'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Days start at midnight. A reset day of 29 to 31 falls on the last day of shorter months.'}" /></StackPanel>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Monthly reset day'}" /><TextBlock Text="{l:Tr Text=&quot;Match your internet plan's billing day&quot;}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Monthly reset day'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text=&quot;Match your internet plan's billing day&quot;}" /></StackPanel>
                                     <ComboBox x:Name="MonthDayPick" Grid.Column="1" MinWidth="96" VerticalAlignment="Center" SelectionChanged="OnCycle" AutomationProperties.Name="{l:Tr Text='Monthly reset day'}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Weeks start on'}" /><TextBlock Text="{l:Tr Text='For the Week view and its totals'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Weeks start on'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='For the Week view and its totals'}" /></StackPanel>
                                     <c:Segmented x:Name="WeekPick" Grid.Column="1" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
-                            <TextBlock x:Name="CycleNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Text="{l:Tr Text='Days start at midnight. A reset day of 29 to 31 falls on the last day of shorter months.'}" />
+                            <TextBlock x:Name="CycleNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed" />
                         </StackPanel>
                     </Border>
 
                     <!-- The networks use is counted on. Rows are built in code (SettingsPage.xaml.cs). -->
                     <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
                         <StackPanel Spacing="10">
-                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE701;" FontSize="15" /><TextBlock Text="{l:Tr Text='Networks'}" Style="{StaticResource CardTitle}" /></StackPanel>
-                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                       Text="{l:Tr Text='Use is counted on the network this PC was on, Wi-Fi or wired; with a VPN on, on the network underneath it. Pick one at the top of Overview, Apps or Connections to see only its share.'}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE701;" FontSize="15" /><TextBlock Text="{l:Tr Text='Networks'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Use is counted on the network this PC was on, Wi-Fi or wired; with a VPN on, on the network underneath it. Pick one in the bar at the bottom to see only its share.'}" /></StackPanel>
                             <StackPanel x:Name="NetworkRows" Spacing="8" />
                             <TextBlock x:Name="NoNetworks" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed"
                                        Text="{l:Tr Text='No network yet. The one this PC is on shows here within a few seconds.'}" />
@@ -249,7 +239,7 @@
                             <Border Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Theme'}" /><TextBlock Text="{l:Tr Text='Light, dark, or whatever Windows uses'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Theme'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Light, dark, or whatever Windows uses'}" /></StackPanel>
                                     <c:Segmented x:Name="ThemePick" Grid.Column="1" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
@@ -257,7 +247,7 @@
                                 <StackPanel Spacing="12">
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                        <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Accent colour'}" /><TextBlock Text="{l:Tr Text='Use your Windows accent, or pick one of ours'}" Style="{StaticResource Caption}" /></StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Accent colour'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Use your Windows accent, or pick one of ours'}" /></StackPanel>
                                         <ToggleSwitch x:Name="FollowBox" Grid.Column="1" OnContent="{l:Tr Text='Follow Windows'}" OffContent="{l:Tr Text='Follow Windows'}" MinWidth="0" Toggled="OnFollow" />
                                     </Grid>
                                     <ItemsRepeater x:Name="Swatches">
@@ -275,14 +265,17 @@
                         <StackPanel Spacing="10">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><FontIcon Glyph="&#xE81E;" FontSize="15" /><TextBlock Text="{l:Tr Text='Glass'}" Style="{StaticResource CardTitle}" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><FontIcon Glyph="&#xE81E;" FontSize="15" /><TextBlock Text="{l:Tr Text='Glass'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip x:Name="EffectsNote" Text="{l:Tr Text=&quot;With Ultra performance on, or Transparency effects off in Windows settings, the app stays solid whatever these say. Windows sets how strongly the window itself blurs the desktop; Frosting controls the app's own glass.&quot;}" /></StackPanel>
                                 <Button x:Name="ResetGlassButton" Grid.Column="1" Content="{l:Tr Text='Reset glass'}" Click="OnResetGlass" />
                             </Grid>
                             <Grid x:Name="GlassGrid" ColumnSpacing="10" RowSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
                             </Grid>
-                            <TextBlock x:Name="EffectsNote" Style="{StaticResource Caption}"
-                                       Text="{l:Tr Text=&quot;With Ultra performance on, or Transparency effects off in Windows settings, the app stays solid whatever these say. Windows sets how strongly the window itself blurs the desktop; Frosting controls the app's own glass.&quot;}" />
+                            <Expander Header="{l:Tr Text='More glass settings'}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                <Grid x:Name="MoreGlassGrid" ColumnSpacing="10" RowSpacing="10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                </Grid>
+                            </Expander>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -302,7 +295,6 @@
                                     <TextBlock Text="{l:Tr Text='Made by Tem Revil'}" FontFamily="Segoe UI Variable Display" FontStyle="Italic" FontWeight="SemiBold" FontSize="15" Margin="0,4,0,0" />
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock Style="{StaticResource Caption}" Text="{l:Tr Text=&quot;A personal network monitor for this PC: what uses the internet, how much, and what's on your network.&quot;}" />
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <!-- Both copies: the survey (Controls/SurveyDialog.cs), open whenever someone wants to say something. -->
                                 <Button Click="OnFeedback" AutomationProperties.Name="{l:Tr Text='Send feedback about Glass-Rea'}">
@@ -353,7 +345,7 @@
                             <Border x:Name="AutoUpdateRow" Style="{StaticResource Row}">
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Check for updates automatically'}" /><TextBlock Text="{l:Tr Text='Once a day, with a notification when a new version is out'}" Style="{StaticResource Caption}" /></StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Check for updates automatically'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Once a day, with a notification when a new version is out'}" /></StackPanel>
                                     <ToggleSwitch x:Name="AutoUpdateBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnAutoUpdate" AutomationProperties.Name="{l:Tr Text='Check for updates automatically'}" />
                                 </Grid>
                             </Border>
@@ -363,11 +355,7 @@
                     <!-- What went wrong, for sending to the developer. -->
                     <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Card}">
                         <StackPanel Spacing="12">
-                            <StackPanel Spacing="2">
-                                <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8A5;" FontSize="15" /><TextBlock Text="{l:Tr Text='Logs'}" Style="{StaticResource CardTitle}" /></StackPanel>
-                                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                                           Text="{l:Tr Text='Glass-Rea notes crashes, errors, moments the window stopped responding and anything that was slow, here on this PC. Nothing leaves it unless you send it. If something went wrong, send the logs to temrevil@gmail.com with a line on what happened.'}" />
-                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8A5;" FontSize="15" /><TextBlock Text="{l:Tr Text='Logs'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Glass-Rea notes crashes, errors, moments the window stopped responding and anything that was slow, here on this PC. Nothing leaves it unless you send it. If something went wrong, send the logs to temrevil@gmail.com with a line on what happened.'}" /></StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Name="SendLogsButton" Style="{StaticResource AccentButtonStyle}" Click="OnSendLogs">
                                     <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE715;" FontSize="14" /><TextBlock Text="{l:Tr Text='Email the logs'}" /></StackPanel>

@@ -83,6 +83,22 @@ public class AppKindsTests
     }
 
     [Fact]
+    public void AMergedAppIsBlockedOnlyWhenEveryProgramFileOfItIs()
+    {
+        var older = App("codex", @"C:\codex\bin\aaaaaaaaaaaaaaaa\codex.exe", id: 1) with { Blocked = true };
+        var newer = App("codex", @"C:\codex\bin\bbbbbbbbbbbbbbbb\codex.exe", id: 2);
+        var history = App("codex", id: 3); // from Windows' history: no program file to name
+        Assert.Equal((true, false), AppBlocks.State([older, newer, history]));
+        Assert.Equal([2L], AppBlocks.ToChange([older, newer, history], block: true));
+        Assert.Equal([1L], AppBlocks.ToChange([older, newer, history], block: false));
+        Assert.Equal((true, true), AppBlocks.State([older, newer with { Blocked = true }, history]));
+
+        var shared = App("Windows Update", @"C:\Windows\System32\svchost.exe", "wuauserv,BITS", id: 4);
+        Assert.Equal((false, false), AppBlocks.State([shared, history]));
+        Assert.Empty(AppBlocks.ToChange([shared, history], block: true));
+    }
+
+    [Fact]
     public void AnUpdatedProgramIsFoundInItsNewestVersionFolder()
     {
         var root = Path.Combine(Path.GetTempPath(), "glassrea-current-" + Guid.NewGuid().ToString("N"));

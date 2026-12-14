@@ -156,3 +156,24 @@ public static partial class AppKinds
     [GeneratedRegex(@"^(\d+(\.\d+){1,3}|[0-9a-f]{12,64})$", RegexOptions.CultureInvariant)]
     private static partial Regex VersionFolder();
 }
+
+/// <summary>
+/// Blocking one app in a list that adds several rows together (<see cref="AppKinds.Merge"/>): a block names one program
+/// file, so the app is blocked only when every row that can be blocked is, and the switch blocks or allows them all.
+/// </summary>
+public static class AppBlocks
+{
+    /// <summary>A row with a program file of its own; a service sharing its process with others has none to name.</summary>
+    public static bool CanBlock(AppUsage a) => a.Path is not null && a.Service?.Contains(',') != true;
+
+    /// <summary>Whether the app can be blocked at all, and whether it is: every one of its blockable rows blocked.</summary>
+    public static (bool CanBlock, bool Blocked) State(IEnumerable<AppUsage> rows)
+    {
+        var blockable = rows.Where(CanBlock).ToList();
+        return (blockable.Count > 0, blockable.Count > 0 && blockable.All(a => a.Blocked));
+    }
+
+    /// <summary>The rows to change to block (or allow) the app: the blockable ones not already that way.</summary>
+    public static List<long> ToChange(IEnumerable<AppUsage> rows, bool block) =>
+        rows.Where(a => CanBlock(a) && a.Blocked != block).Select(a => a.AppId).ToList();
+}

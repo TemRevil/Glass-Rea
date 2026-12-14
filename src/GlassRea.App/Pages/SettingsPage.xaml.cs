@@ -211,12 +211,12 @@ public sealed partial class SettingsPage : UserControl, IPage
         _showingStartup = true;
         StartupBox.IsOn = task.State is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
         StartupBox.IsEnabled = task.State is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.Disabled;
-        StartupCaption.Text = task.State switch
+        Say(StartupCaption, task.State switch
         {
             Windows.ApplicationModel.StartupTaskState.DisabledByUser => L.T("Turned off in Windows' Settings > Apps > Startup; turn it on there"),
             Windows.ApplicationModel.StartupTaskState.DisabledByPolicy or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy => L.T("Set by your organization"),
-            _ => L.T("Opens when you sign in"),
-        };
+            _ => null,
+        });
         StartHiddenBox.IsOn = Preferences.State.StartHidden;
         StartHiddenBox.IsEnabled = StartupBox.IsOn;
         _showingStartup = false;
@@ -247,11 +247,11 @@ public sealed partial class SettingsPage : UserControl, IPage
         try
         {
             await Service.Do("history.delete");
-            DeleteHistoryCaption.Text = L.T("Deleted. What's recorded from now on shows as usual.");
+            Say(DeleteHistoryCaption, L.T("Deleted. What's recorded from now on shows as usual."));
         }
         catch (Exception ex) when (Service.IsOffline(ex) || ex is ServiceException)
         {
-            DeleteHistoryCaption.Text = L.F("Couldn't delete it: {0}", L.T(ex.Message));
+            Say(DeleteHistoryCaption, L.F("Couldn't delete it: {0}", L.T(ex.Message)));
         }
         finally { DeleteHistoryButton.IsEnabled = true; }
     }
@@ -306,9 +306,9 @@ public sealed partial class SettingsPage : UserControl, IPage
         var value = PriorityValues[index];
         var error = await Save(new() { [SettingKeys.Priority] = value });
         var self = Priority.ApplyToSelf(value);
-        PriorityNote.Text = error ?? (self
+        Say(PriorityNote, error ?? (self
             ? L.T(index switch { 0 => "Saved. Glass-Rea runs at normal priority.", 1 => "Saved. Windows now gives Glass-Rea above normal priority.", _ => "Saved. Windows now gives Glass-Rea high priority." })
-            : L.T("Saved for the service, but Windows refused it for this window."));
+            : L.T("Saved for the service, but Windows refused it for this window.")));
     }
 
 
@@ -371,7 +371,6 @@ public sealed partial class SettingsPage : UserControl, IPage
         _tintSwatch!.Fill = new SolidColorBrush(tint);
         _tintHex!.Text = s.TintColor;
         if (_tintPicker!.Color != tint) _tintPicker.Color = tint;
-        EffectsNote.Opacity = Appearance.Solid ? 1 : 0.8;
         _loading = false;
     }
 
@@ -413,16 +412,26 @@ public sealed partial class SettingsPage : UserControl, IPage
         new(L.T("Tint strength"), L.T("How much the tint colour shows"), 0, 100, s => s.Tint, (s, v) => s.Tint = v, Percent),
     ];
 
+    /// <summary>The glass settings shown without opening "More glass settings": how soft, how solid, how round.</summary>
+    private static readonly int[] Everyday = [1, 2, 6];
+
     private void BuildGlassControls()
     {
-        var cells = GlassSettings.Select(GlassRow).ToList();
-        cells.Insert(cells.Count - 1, TintColourRow()); // the colour sits just before its strength
+        var rows = GlassSettings.Select(GlassRow).ToList();
+        Fill(GlassGrid, Everyday.Select(i => rows[i]).ToList());
+        var more = rows.Where((_, i) => !Everyday.Contains(i)).ToList();
+        more.Insert(more.Count - 1, TintColourRow()); // the colour sits just before its strength
+        Fill(MoreGlassGrid, more);
+    }
+
+    private static void Fill(Grid grid, List<Border> cells)
+    {
         for (var i = 0; i < cells.Count; i++)
         {
-            if (i % 3 == 0) GlassGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            if (i % 3 == 0) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             Grid.SetRow(cells[i], i / 3);
             Grid.SetColumn(cells[i], i % 3);
-            GlassGrid.Children.Add(cells[i]);
+            grid.Children.Add(cells[i]);
         }
     }
 
@@ -467,18 +476,25 @@ public sealed partial class SettingsPage : UserControl, IPage
         return Cell(L.T("Tint colour"), L.T("What the glass is tinted with"), null, pick);
     }
 
+    /// <summary>A label with its (i), the value on the right, and the control under them.</summary>
     private static Border Cell(string label, string caption, TextBlock? value, FrameworkElement control)
     {
-        var title = new Grid { Children = { new TextBlock { Text = label } } };
-        if (value is not null) title.Children.Add(value);
+        var title = new Grid
+        {
+            Children =
+            {
+                new StackPanel
+                {
+                    Orientation = Orientation.Horizontal, Spacing = 4,
+                    Children = { new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center }, new InfoTip { Text = caption } },
+                },
+            },
+        };
+        if (value is not null) { value.VerticalAlignment = VerticalAlignment.Center; title.Children.Add(value); }
         return new Border
         {
             Style = (Style)Application.Current.Resources["Row"],
-            Child = new StackPanel
-            {
-                Spacing = 4,
-                Children = { title, new TextBlock { Text = caption, Style = (Style)Application.Current.Resources["Caption"] }, control },
-            },
+            Child = new StackPanel { Spacing = 4, Children = { title, control } },
         };
     }
 
@@ -587,7 +603,9 @@ public sealed partial class SettingsPage : UserControl, IPage
         NewDeviceBox.IsOn = s.GetValueOrDefault(SettingKeys.AlertNewDevice) == "true";
         PresenceBox.IsOn = s.GetValueOrDefault(SettingKeys.AlertDevicePresence) == "true";
         TunnelBox.Text = string.Join(", ", TunnelProcesses.Own(s.GetValueOrDefault(SettingKeys.TunnelProcesses)));
-        KnownTunnels.Text = L.F("Known already: {0}.", L.List(TunnelProcesses.Shown(WindowsRegion.Current()).Select(k => k.Name)));
+        KnownTunnels.Text = L.Sentences(
+            L.T("A VPN, or a proxy tool your apps go through, takes their traffic and sends it again as its own. Glass-Rea already counts each app by itself, so that copy is the same data twice. It's listed, but never added to your totals."),
+            L.F("Known already: {0}.", L.List(TunnelProcesses.Shown(WindowsRegion.Current()).Select(k => k.Name))));
         PriorityPick.SelectedIndex = Math.Max(0, Array.IndexOf(PriorityValues, s.GetValueOrDefault(SettingKeys.Priority)));
         var day = Cycle.ParseMonthDay(s.GetValueOrDefault(SettingKeys.MonthStartDay));
         MonthDayPick.SelectedIndex = day - 1;
@@ -663,7 +681,14 @@ public sealed partial class SettingsPage : UserControl, IPage
         if (error is null) Periods.Use(values);
         MonthlyResetText.Text = L.F("Starts again on the {0}", L.Ordinal(day));
         var (from, to, _) = Periods.Range(Periods.Kind.Month, DateTime.Today);
-        CycleNote.Text = error ?? L.F("Saved. This month now runs {0} to {1}. A reset day of 29 to 31 falls on the last day of shorter months.", Fmt.Date(from), Fmt.Date(to - 86400));
+        Say(CycleNote, error ?? L.F("Saved. This month now runs {0} to {1}.", Fmt.Date(from), Fmt.Date(to - 86400)));
+    }
+
+    /// <summary>A note under a setting: shown only when there's something to say (saved, an error, a state).</summary>
+    private static void Say(TextBlock note, string? text)
+    {
+        note.Text = text ?? "";
+        note.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private static string ToGb(string? bytes) => long.TryParse(bytes, out var b) && b > 0 ? Fmt.Number(b / Gb) : "";
@@ -681,12 +706,11 @@ public sealed partial class SettingsPage : UserControl, IPage
         if (_loading || !_loaded) return;
         var daily = FromGb(DailyBox.Text, out var e1);
         var monthly = FromGb(MonthlyBox.Text, out var e2);
-        if ((e1 ?? e2) is { } err) { LimitsNote.Text = err; return; }
+        if ((e1 ?? e2) is { } err) { Say(LimitsNote, err); return; }
         // Show what was understood, in Latin digits, whatever keyboard it was typed on.
         DailyBox.Text = ToGb(daily);
         MonthlyBox.Text = ToGb(monthly);
-        LimitsNote.Text = await Save(new() { [SettingKeys.DailyLimit] = daily!, [SettingKeys.MonthlyLimit] = monthly! })
-            ?? L.T("Saved. Counted as your internet provider counts it, a VPN's overhead included, on every network together; leave empty for no limit.");
+        Say(LimitsNote, await Save(new() { [SettingKeys.DailyLimit] = daily!, [SettingKeys.MonthlyLimit] = monthly! }) ?? L.T("Saved."));
     }
 
     private async void OnAlerts(object sender, RoutedEventArgs e)
@@ -707,10 +731,10 @@ public sealed partial class SettingsPage : UserControl, IPage
         var refused = typed.Where(n => !TunnelProcesses.Usable(n)).ToArray();
         var own = TunnelProcesses.Own(string.Join(",", typed));
         TunnelBox.Text = string.Join(", ", own);
-        TunnelNote.Text = await Save(new() { [SettingKeys.TunnelProcesses] = string.Join(",", own) })
+        Say(TunnelNote, await Save(new() { [SettingKeys.TunnelProcesses] = string.Join(",", own) })
             ?? (refused.Length > 0
                 ? L.F("Saved, without {0}: a * needs at least 3 letters of the name beside it, and a file name has no folder.", string.Join(", ", refused))
-                : L.T("Saved."));
+                : L.T("Saved.")));
     }
 
     /// <summary>The history import's state as the service reports it, in the chosen language.</summary>

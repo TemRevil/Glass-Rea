@@ -29,14 +29,14 @@ public interface IPage
 
 public sealed partial class MainWindow : Window
 {
-    private sealed record Tab(string Key, string Glyph, string Label, Func<UserControl> Create);
+    /// <param name="Under">For a page that isn't a tab (one app, opened from Apps): the tab it belongs to.</param>
+    private sealed record Tab(string Key, string Glyph, string Label, Func<UserControl> Create, string? Under = null);
 
     private readonly Tab[] _tabs =
     [
         new("overview", "", L.T("Overview"), () => new OverviewPage()),
         new("apps", "", L.T("Apps"), () => new AppsPage()),
-        new("connections", "", L.T("Connections"), () => new ConnectionsPage()),
-        new("firewall", "", L.T("Firewall"), () => new FirewallPage()),
+        new("app", "", "", () => new AppPage(), Under: "apps"),
         new("devices", "", L.T("Devices"), () => new DevicesPage()),
         new("alerts", "", L.T("Alerts"), () => new AlertsPage()),
         new("settings", "", L.T("Settings"), () => new SettingsPage()),
@@ -79,7 +79,8 @@ public sealed partial class MainWindow : Window
         };
         WatchMinimize();
 
-        foreach (var t in _tabs) Tabs.Children.Add(MakeTab(t));
+        foreach (var t in _tabs.Where(t => t.Under is null)) Tabs.Children.Add(MakeTab(t));
+        foreach (var bar in Bars.Children.OfType<InfoBar>()) KeepOutOfLayout(bar);
         _lens = new TabLens(LensHost);
         // The tabs change width when one turns bold, and with the text size; the pill follows to wherever the tab is now.
         Tabs.SizeChanged += (_, _) => { if (_current != "") MoveLens(animate: true); };
@@ -201,9 +202,10 @@ public sealed partial class MainWindow : Window
         if (byTab) AskSomething();
         var opening = System.Diagnostics.Stopwatch.GetTimestamp();
         var fresh = false;
+        var tab = TabOf(key);
         foreach (var (k, b) in _tabButtons)
         {
-            var on = k == key;
+            var on = k == tab;
             b.Foreground = on ? (Brush)Application.Current.Resources["AccentBrush"] : (Brush)Application.Current.Resources["TextSecondaryBrush"];
             ((TextBlock)((StackPanel)b.Content).Children[1]).FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
         }
@@ -281,9 +283,12 @@ public sealed partial class MainWindow : Window
         _ => null,
     };
 
+    /// <summary>The tab a page is shown under: its own, or the one it was opened from.</summary>
+    private string TabOf(string key) => _tabs.First(t => t.Key == key).Under ?? key;
+
     private void MoveLens(bool animate)
     {
-        var b = _tabButtons[_current];
+        var b = _tabButtons[TabOf(_current)];
         b.UpdateLayout();
         if (b.ActualWidth == 0) { DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => MoveLens(animate)); return; }
         var x = b.TransformToVisual(Tabs).TransformPoint(default).X;
@@ -330,7 +335,7 @@ public sealed partial class MainWindow : Window
         _iconDark = dark;
         Show(MoonIcon, dark, animate);
         Show(SunIcon, !dark, animate);
-        _tabButtons.TryGetValue(_current, out var sel);
+        _tabButtons.TryGetValue(_current == "" ? "" : TabOf(_current), out var sel);
         if (sel is not null) sel.Foreground = (Brush)Application.Current.Resources["AccentBrush"];
     }
 
@@ -468,20 +473,23 @@ public sealed partial class MainWindow : Window
 
     // ---------- permissions ----------
 
-    /// <summary>The page that needs each feature; Past usage from Windows has none.</summary>
-    private static Feature? FeatureOf(string page) => page switch
+    /// <summary>The features each page needs, most needed first; Past usage from Windows has no page.</summary>
+    private static Feature[] FeaturesOf(string page) => page switch
     {
-        "overview" or "apps" or "connections" => Feature.Usage,
-        "firewall" => Feature.Blocking,
-        "devices" => Feature.Devices,
-        _ => null,
+        "overview" => [Feature.Usage],
+        "apps" or "app" => [Feature.Usage, Feature.Blocking],
+        "devices" => [Feature.Devices],
+        _ => [],
     };
+
+    /// <summary>The first feature the page needs that's turned off.</summary>
+    private static Feature? OffOn(string page) => FeaturesOf(page).Cast<Feature?>().FirstOrDefault(f => PermissionState.IsOff(f!.Value));
 
     /// <summary>The permission screen until it's been answered, and the bar on a page whose feature is off.</summary>
     private void ShowPermissions()
     {
         PermissionScreen.Visibility = PermissionState.Current is { Reviewed: false } ? Visibility.Visible : Visibility.Collapsed;
-        if (FeatureOf(_current) is { } f && PermissionState.IsOff(f))
+        if (OffOn(_current) is { } f)
         {
             FeatureOff.Title = PermissionText.OffTitle(f);
             FeatureOff.Message = PermissionText.OffBody(f);
@@ -493,9 +501,19 @@ public sealed partial class MainWindow : Window
     private void OnBarsResized(object sender, SizeChangedEventArgs e) =>
         PageHost.Margin = new Thickness(14, 12 + (e.NewSize.Height > 0 ? e.NewSize.Height + 12 : 0), 14, 0);
 
+    /// <summary>
+    /// A closed InfoBar still takes the stack's spacing, which pushed every page down by an empty band; collapsed,
+    /// it takes none.
+    /// </summary>
+    private static void KeepOutOfLayout(InfoBar bar)
+    {
+        bar.Visibility = bar.IsOpen ? Visibility.Visible : Visibility.Collapsed;
+        bar.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, (_, _) => bar.Visibility = bar.IsOpen ? Visibility.Visible : Visibility.Collapsed);
+    }
+
     private async void OnTurnOn(object sender, RoutedEventArgs e)
     {
-        if (FeatureOf(_current) is not { } f) return;
+        if (OffOn(_current) is not { } f) return;
         await Permit(() => PermissionState.Turn(f, true));
         _lastRefresh = DateTime.MinValue; // the page fills in now rather than at its next refresh
     }

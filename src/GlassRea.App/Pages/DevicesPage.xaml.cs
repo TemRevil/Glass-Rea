@@ -11,8 +11,15 @@ namespace GlassRea.App.Pages;
 /// <param name="Custom">The name you gave it, or "".</param>
 /// <param name="Own">What it would be called without your name.</param>
 /// <param name="ForgetShown">This PC and the router are always there, so they can't be taken off the list.</param>
-public sealed record DeviceRow(string Name, string Note, string Glyph, string Os, Visibility OsShown, string Ip, string Mac, string First, string Last, double Fade,
-    string Custom, string Own, Visibility ForgetShown);
+/// <param name="Details">Its hardware address and when it was first seen, shown on hover.</param>
+public sealed record DeviceRow(string Name, string Note, string Glyph, string Os, Visibility OsShown, string Ip, string Mac, string Details, string Last, bool Online,
+    string Custom, string Own, bool CanForget)
+{
+    public Visibility NoteShown => Note.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility OnlineShown => Online ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility OfflineShown => Online ? Visibility.Collapsed : Visibility.Visible;
+    public double Fade => Online ? 1 : 0.55;
+}
 
 /// <summary>Everything seen on the Wi-Fi: the router, this PC, phones, TVs. A new one raises an alert.</summary>
 public sealed partial class DevicesPage : UserControl, IPage
@@ -35,8 +42,7 @@ public sealed partial class DevicesPage : UserControl, IPage
         var online = devices.Count(d => d.LastSeen >= recent);
         Summary.Text = status.LastDeviceScan == 0
             ? L.T("The first scan runs shortly after the service starts.")
-            : L.F(online == 1 ? "1 device online at the last scan, {1}. Scans run every 5 minutes." : "{0} devices online at the last scan, {1}. Scans run every 5 minutes.",
-                online, Fmt.Ago(status.LastDeviceScan));
+            : L.F(online == 1 ? "1 device online, scanned {1}" : "{0} devices online, scanned {1}", online, Fmt.Ago(status.LastDeviceScan));
         PublicHint.Visibility = status.NetworkPublic ? Visibility.Visible : Visibility.Collapsed;
         if (!ScanRing.IsActive) ScanButton.IsEnabled = CanScan; // the service refuses a scan while discovery is off
         var rows = devices
@@ -49,12 +55,10 @@ public sealed partial class DevicesPage : UserControl, IPage
                 if (d.IsThisPc) notes.Add(L.T("This PC"));
                 else if (DeviceLabel.What(d) is { } what && !what.Equals(name, StringComparison.CurrentCultureIgnoreCase)) notes.Add(what);
                 if (d.Randomized) notes.Add(L.T("Private address"));
-                notes.Add(L.T(d.LastSeen < recent ? "Offline" : "Online"));
                 var os = DeviceOs.Display(d.Os) ?? "";
                 return new DeviceRow(name, L.List(notes), Glyph(d), os, os.Length == 0 ? Visibility.Collapsed : Visibility.Visible,
-                    d.Ip, d.Mac, L.F("First seen {0}", Fmt.Date(d.FirstSeen)), L.F("Last seen {0}", Fmt.Ago(d.LastSeen)), d.LastSeen < recent ? 0.55 : 1,
-                    d.CustomName ?? "", DeviceLabel.For(d with { CustomName = null }),
-                    d.IsThisPc || d.IsGateway ? Visibility.Collapsed : Visibility.Visible);
+                    d.Ip, d.Mac, $"{d.Mac}\n{L.F("First seen {0}", Fmt.Date(d.FirstSeen))}", Fmt.Ago(d.LastSeen), d.LastSeen >= recent,
+                    d.CustomName ?? "", DeviceLabel.For(d with { CustomName = null }), !d.IsThisPc && !d.IsGateway);
             }).ToList();
         _rows.Sync(rows);
     }
@@ -81,18 +85,33 @@ public sealed partial class DevicesPage : UserControl, IPage
     private async void OnOpenNetworkSettings(object sender, RoutedEventArgs e) =>
         await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:network-wifi"));
 
-    /// <summary>Your own name for a device, kept by the service; blank goes back to the name it gives itself.</summary>
-    private void OnRename(object sender, RoutedEventArgs e)
+    /// <summary>A row's actions, in one menu: Rename, and Forget for anything but this PC and the router.</summary>
+    private void OnActions(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: DeviceItem { Row: var row } } button) return;
+        var menu = new MenuFlyout();
+        var rename = new MenuFlyoutItem { Text = L.T("Rename"), Icon = new FontIcon { Glyph = "\uE70F" } };
+        rename.Click += (_, _) => Rename(button, row);
+        menu.Items.Add(rename);
+        if (row.CanForget)
+        {
+            var forget = new MenuFlyoutItem { Text = L.T("Forget"), Icon = new FontIcon { Glyph = "\uE74D" } };
+            forget.Click += (_, _) => Forget(button, row);
+            menu.Items.Add(forget);
+        }
+        menu.ShowAt(button);
+    }
+
+    /// <summary>Your own name for a device, kept by the service; blank goes back to the name it gives itself.</summary>
+    private void Rename(Button button, DeviceRow row)
+    {
         RenameFlyout.Show(button, row.Custom, row.Own, L.T("Use its own name"), DeviceLabel.MaxNameLength,
             name => Service.Do("device.rename", settings: new() { ["mac"] = row.Mac, ["name"] = name }), Refresh);
     }
 
     /// <summary>Takes a device off the list, after asking. It comes back by itself if it's still on the network.</summary>
-    private void OnForget(object sender, RoutedEventArgs e)
+    private void Forget(Button button, DeviceRow row)
     {
-        if (sender is not Button { Tag: DeviceItem { Row: var row } } button) return;
         var error = new TextBlock { Style = (Style)Application.Current.Resources["Caption"], TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
         var forget = new Button { Content = L.T("Forget"), Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
         var flyout = new Flyout

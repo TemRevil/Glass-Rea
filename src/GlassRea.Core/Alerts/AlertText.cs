@@ -122,7 +122,7 @@ public static class AlertText
     public static (string Title, string Body) NewApp(string? name, string? path)
     {
         var title = string.IsNullOrWhiteSpace(name) ? L.T("An unnamed program went online") : L.F("{0} went online", name.Trim());
-        var body = L.T("This is the first time it has connected to the internet. If you don't recognise it, you can block it on the Firewall page.");
+        var body = L.T("This is the first time it has connected to the internet. If you don't recognise it, you can block it on the Apps page.");
         return (title, string.IsNullOrWhiteSpace(path) ? body : $"{body}\n{path}");
     }
 

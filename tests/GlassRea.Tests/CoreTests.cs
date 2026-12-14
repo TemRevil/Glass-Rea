@@ -238,7 +238,7 @@ public class AlertTextTests
         var (title, body) = AlertText.NewApp("Spotify", @"C:\Apps\Spotify.exe");
         Assert.Equal("Spotify went online", title);
         Assert.StartsWith("This is the first time it has connected to the internet.", body);
-        Assert.Contains("Firewall", body);
+        Assert.Contains("Apps page", body);
         Assert.EndsWith(@"C:\Apps\Spotify.exe", body);
     }
 

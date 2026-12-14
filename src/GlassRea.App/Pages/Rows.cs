@@ -2,14 +2,20 @@ using GlassRea.App.Support;
 using GlassRea.Core.Protocol;
 using Microsoft.UI.Xaml;
 using GlassRea.Core.Text;
+using GlassRea.Core.Usage;
 
 namespace GlassRea.App.Pages;
 
 /// <summary>An app in a usage list: every row of it added together (see <see cref="AppFaces.Merge"/>).</summary>
-public sealed record AppRow(long Id, string Name, string? Icon, string Glyph, string Tag, string Sub, string Down, string Up, string Total, double Share, bool IsTunnel)
+/// <param name="Allowed">Not blocked (see <see cref="AppBlocks"/>).</param>
+/// <param name="CanBlock">It has a program file of its own to block.</param>
+public sealed record AppRow(long Id, string Name, string? Icon, string Glyph, string Tag, string Sub, string Down, string Up, string Total, double Share, bool IsTunnel,
+    bool Allowed = true, bool CanBlock = false)
 {
     public Visibility TagShown => Tag.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public double Dim => IsTunnel ? 0.7 : 1;
+    /// <summary>Why its switch is off limits, or nothing when it isn't.</summary>
+    public object? SwitchTip => CanBlock ? null : L.T("This one has no program file of its own, so it can't be blocked separately.");
 
     /// <summary>Rows for a report: counted apps by size, then VPN tunnels (shown, never added to totals).</summary>
     public static async Task<List<AppRow>> From(UsageReport r)
@@ -35,6 +41,26 @@ public sealed record AppRow(long Id, string Name, string? Icon, string Glyph, st
         !string.IsNullOrWhiteSpace(name) ? name
         : !string.IsNullOrWhiteSpace(path) ? System.IO.Path.GetFileNameWithoutExtension(path)
         : L.T("Unnamed program");
+}
+
+/// <summary>
+/// Every app ever seen, all networks together, read again at most every 30 seconds: the Apps list keeps blocked apps
+/// in it (they use nothing, so a period would drop them) and searches every app, as blocking names program files.
+/// </summary>
+public static class AllApps
+{
+    private static UsageReport? _report;
+    private static DateTime _read;
+
+    public static async Task<UsageReport> Get(bool fresh = false)
+    {
+        if (fresh || _report is null || DateTime.UtcNow - _read > TimeSpan.FromSeconds(30))
+        {
+            _report = await Service.Call<UsageReport>("usage", 0, 0);
+            _read = DateTime.UtcNow;
+        }
+        return _report;
+    }
 }
 
 /// <summary>Builds chart bars for a report: hours for a day, days for a week or month.</summary>

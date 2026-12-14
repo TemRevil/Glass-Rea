@@ -7,58 +7,67 @@
     xmlns:p="using:GlassRea.App.Pages">
 
     <Grid RowSpacing="12">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
 
-        <Border Style="{StaticResource Card}" Padding="20,16">
-            <Grid ColumnSpacing="24">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="PeriodText" Style="{StaticResource Caption}" />
-                    <TextBlock Text="{l:Tr Text='Every app that used the internet'}" Style="{StaticResource PageTitle}" />
-                    <HyperlinkButton Content="{l:Tr Text=&quot;Apps, Store apps, services: what's the difference?&quot;}" AutomationProperties.Name="{l:Tr Text='What apps, Store apps and services are'}" Padding="0,2" Margin="0,2,0,0" FontSize="12" Click="OnKinds">
-                        <FlyoutBase.AttachedFlyout>
-                            <Flyout Placement="BottomEdgeAlignedLeft">
-                                <StackPanel x:Name="KindsPanel" Spacing="14" MaxWidth="400" Padding="2,4" />
-                            </Flyout>
-                        </FlyoutBase.AttachedFlyout>
-                    </HyperlinkButton>
+        <!-- The page header (AGENTS.md, "Page frame"): title and one line of status, the page's controls on the right. -->
+        <Grid Style="{StaticResource PageHeader}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{l:Tr Text='Apps'}" Style="{StaticResource PageTitle}" />
+                    <c:InfoTip x:Name="KindsTip" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Total'}" Style="{StaticResource Caption}" /><TextBlock x:Name="TotalText" Style="{StaticResource BigNumber}" FontSize="22" /></StackPanel>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Downloaded'}" Style="{StaticResource Caption}" /><TextBlock x:Name="DownText" Style="{StaticResource BigNumber}" FontSize="22" Foreground="{StaticResource AccentBrush}" /></StackPanel>
-                <StackPanel Grid.Column="3" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Uploaded'}" Style="{StaticResource Caption}" /><TextBlock x:Name="UpText" Style="{StaticResource BigNumber}" FontSize="22" Foreground="{StaticResource UpBrush}" /></StackPanel>
-                <ContentPresenter x:Name="PickerHost" Grid.Column="4" VerticalAlignment="Center" />
-            </Grid>
-        </Border>
+                <TextBlock x:Name="PeriodText" Style="{StaticResource Caption}" />
+            </StackPanel>
+            <AutoSuggestBox x:Name="Search" Grid.Column="1" Width="220" PlaceholderText="{l:Tr Text='Find an app'}" QueryIcon="Find" TextChanged="OnSearch" VerticalAlignment="Center" />
+            <ContentPresenter x:Name="PickerHost" Grid.Column="2" VerticalAlignment="Center" />
+        </Grid>
 
-        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="8,8,8,0">
+        <InfoBar x:Name="ErrorBar" Grid.Row="1" Severity="Error" IsOpen="False" IsClosable="True" />
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="8,8,8,0">
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <Grid Padding="14,4,30,8" ColumnSpacing="12">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+                <!-- Column names, with the period's totals under each figure column. -->
+                <Grid Padding="{StaticResource TableHeaderInset}" ColumnSpacing="12" RowSpacing="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="132" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
                     <TextBlock Grid.Column="1" Text="{l:Tr Text='App'}" Style="{StaticResource Caption}" />
                     <TextBlock Grid.Column="2" Text="{l:Tr Text='Download'}" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
                     <TextBlock Grid.Column="3" Text="{l:Tr Text='Upload'}" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
                     <TextBlock Grid.Column="4" Text="{l:Tr Text='Total'}" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="5" Text="{l:Tr Text='Internet'}" Style="{StaticResource Caption}" Margin="12,0,0,0" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{l:Tr Text='All apps'}" FontWeight="SemiBold" />
+                    <TextBlock x:Name="DownText" Grid.Row="1" Grid.Column="2" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right" />
+                    <TextBlock x:Name="UpText" Grid.Row="1" Grid.Column="3" FontWeight="SemiBold" Foreground="{StaticResource UpBrush}" HorizontalAlignment="Right" />
+                    <TextBlock x:Name="TotalText" Grid.Row="1" Grid.Column="4" FontWeight="SemiBold" HorizontalAlignment="Right" />
                 </Grid>
-                <ListView x:Name="List" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnOpen" Padding="0,0,0,84">
+                <!-- Virtualized: only the rows on screen are built. A recycled row's switch flips to its new app's state,
+                     which OnToggle tells apart from a click by reading the row the switch now shows. -->
+                <ListView x:Name="List" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnOpen" Padding="0,0,0,84" ItemContainerStyle="{StaticResource TableItem}">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="p:AppItem">
-                            <Grid Padding="2,9" ColumnSpacing="12" Opacity="{x:Bind Row.Dim, Mode=OneWay}" ToolTipService.ToolTip="{l:Tr Text='Open its connections'}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /></Grid.ColumnDefinitions>
+                            <Grid Padding="14,9" ColumnSpacing="12" Opacity="{x:Bind Row.Dim, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Row.Sub, Mode=OneWay}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="110" /><ColumnDefinition Width="132" /></Grid.ColumnDefinitions>
                                 <c:AppIconView Icon="{x:Bind Row.Icon, Mode=OneWay}" Glyph="{x:Bind Row.Glyph, Mode=OneWay}" />
-                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Text="{x:Bind Row.Name, Mode=OneWay}" />
+                                        <TextBlock Text="{x:Bind Row.Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                                         <Border Visibility="{x:Bind Row.TagShown, Mode=OneWay}" BorderThickness="1" BorderBrush="{StaticResource CardStrokeBrush}" CornerRadius="4" Padding="5,0" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind Row.Tag, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="{x:Bind Row.Sub, Mode=OneWay}" Style="{StaticResource Caption}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                                    <c:ShareBar Value="{x:Bind Row.Share, Mode=OneWay}" Margin="0,3,0,0" MaxWidth="420" HorizontalAlignment="Stretch" />
+                                    <!-- Starts under the name, at most 420 wide. -->
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="420" /></Grid.ColumnDefinitions>
+                                        <c:ShareBar Value="{x:Bind Row.Share, Mode=OneWay}" />
+                                    </Grid>
                                 </StackPanel>
                                 <TextBlock Grid.Column="2" Text="{x:Bind Row.Down, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="3" Text="{x:Bind Row.Up, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="4" Text="{x:Bind Row.Total, Mode=OneWay}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <ToggleSwitch Grid.Column="5" IsOn="{x:Bind Row.Allowed, Mode=OneWay}" IsEnabled="{x:Bind Row.CanBlock, Mode=OneWay}" Toggled="OnToggle"
+                                              ToolTipService.ToolTip="{x:Bind Row.SwitchTip, Mode=OneWay}" AutomationProperties.Name="{x:Bind Row.Name, Mode=OneWay}"
+                                              OnContent="{l:Tr Text='Online'}" OffContent="{l:Tr Text='Blocked'}" MinWidth="0" Margin="12,0,0,0" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>

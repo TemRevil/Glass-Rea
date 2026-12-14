@@ -52,6 +52,14 @@ When asked to look at the logs, read them here (or in the .zip the user sends, f
 
 One line each: `time zone LEVEL source: message`, an exception's lines indented under it. Files roll over at 1 MB, keeping four old ones (`Core/Logs/LogFile.cs`). Before fixing a FREEZE or SLOW, measure where the time goes; don't guess.
 
+## Screens
+
+- **Five tabs:** Overview, Apps, Devices, Alerts, Settings (`MainWindow.Tabs`). One app opens as its own page (`Pages/AppPage`, a tab with `Under: "apps"` and no button of its own) with a back button to Apps; blocking and an app's hosts live there and in the Apps table, not on pages of their own.
+- **Page frame:** every page starts with one `PageHeader` grid (`App.xaml`): the title (a period, a name) with a one-line caption under it on the left, the page's controls on the right (search, the period picker, the main action). Cards follow. No sentence headlines.
+- **Labels, not explanations:** a setting, column or card shows a short label; what explains it goes in an (i) beside the label (`InfoTip` in `Controls/Bits.cs`: a button with a tooltip and a flyout, so it works by mouse, keyboard and touch), never a caption under it. Text under a label is only for what just happened (saved, an error) or a state (set by your organization), and is hidden otherwise. The permission screen is the one exception: that's where the choice is made, so it spells the reasons out.
+- **Lists:** a table: an identity column, data columns, the status as a badge in its own column, and last an Actions column with one row menu (Devices). The Apps table's Internet switch is the one exception: blocking is that page's main job, so it's a switch in its own column, not a menu item. The header row and the rows share one column list, the `ListView` uses `ItemContainerStyle="{StaticResource TableItem}"` (WinUI's own item padding pushes rows about 16 px right of their header), and the header and row grids take the same side insets (`TableHeaderInset`, `TableRowInset` in `App.xaml`); numbers are right-aligned under right-aligned headers.
+- **Closed bars take no room:** every `InfoBar` in `MainWindow.Bars` is collapsed while closed (`KeepOutOfLayout`), since a closed bar still takes its panel's spacing.
+
 ## Rules
 
 - **Words on screen:** plain, sentence case, say what happened and what to do. No em dashes. Alert titles and bodies come from `Core/Alerts/AlertText.cs` only, and have tests.

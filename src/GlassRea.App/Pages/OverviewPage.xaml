@@ -13,38 +13,37 @@
             <ColumnDefinition Width="340" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Where the data went: one sentence, then the chart. -->
-        <Border Grid.ColumnSpan="2" Style="{StaticResource Card}" Padding="22,20,22,16">
+        <!-- The page header (AGENTS.md, "Page frame"): the period, and the picker that changes it. -->
+        <Grid Grid.ColumnSpan="3" Style="{StaticResource PageHeader}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="PeriodText" Style="{StaticResource PageTitle}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="NetworkText" Style="{StaticResource Caption}" />
+            </StackPanel>
+            <ContentPresenter x:Name="PickerHost" Grid.Column="1" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Where the data went: the total, then the chart. -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Card}" Padding="22,18,22,16">
             <Grid RowSpacing="14">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel Spacing="2">
-                        <TextBlock x:Name="PeriodText" Style="{StaticResource Caption}" />
-                        <TextBlock x:Name="Headline" Style="{StaticResource Headline}">
-                            <Run x:Name="HeadA" /><Run x:Name="HeadTotal" Foreground="{StaticResource AccentBrush}" /><Run x:Name="HeadB" />
-                        </TextBlock>
-                    </StackPanel>
-                    <ContentPresenter x:Name="PickerHost" Grid.Column="1" />
-                </Grid>
-                <c:BarChart x:Name="Chart" Grid.Row="1" MinHeight="180" />
-                <StackPanel Grid.Row="2" Spacing="6">
-                    <StackPanel Orientation="Horizontal" Spacing="18">
-                        <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center" /><TextBlock x:Name="DownText" Style="{StaticResource Caption}" /></StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Width="8" Height="8" Fill="{StaticResource UpBrush}" VerticalAlignment="Center" /><TextBlock x:Name="UpText" Style="{StaticResource Caption}" /></StackPanel>
-                        <TextBlock x:Name="TunnelText" Style="{StaticResource Caption}" />
-                    </StackPanel>
-                    <TextBlock x:Name="HistoryNote" Style="{StaticResource Caption}" Visibility="Collapsed" Opacity="0.85" />
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <TextBlock x:Name="TotalText" Style="{StaticResource BigNumber}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Ellipse Width="8" Height="8" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center" /><TextBlock x:Name="DownText" Style="{StaticResource Caption}" /></StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><Ellipse Width="8" Height="8" Fill="{StaticResource UpBrush}" VerticalAlignment="Center" /><TextBlock x:Name="UpText" Style="{StaticResource Caption}" /></StackPanel>
+                    <c:InfoTip x:Name="TotalTip" />
                 </StackPanel>
+                <c:BarChart x:Name="Chart" Grid.Row="1" MinHeight="180" />
             </Grid>
         </Border>
 
         <!-- Top apps for the same period. -->
-        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,16,18,10">
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Padding="18,16,18,10">
             <Grid RowSpacing="8">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                 <Grid>
@@ -76,36 +75,39 @@
         </Border>
 
         <!-- Right now -->
-        <Border Grid.Row="1" Style="{StaticResource Card}">
+        <Border Grid.Row="2" Style="{StaticResource Card}">
             <StackPanel Spacing="8">
                 <TextBlock Text="{l:Tr Text='Right now'}" Style="{StaticResource CardTitle}" />
-                <TextBlock x:Name="NowText" Style="{StaticResource Muted}" TextWrapping="Wrap" />
-                <TextBlock x:Name="NowMore" Style="{StaticResource Caption}" />
+                <TextBlock x:Name="NowApp" Style="{StaticResource BigNumber}" FontSize="20" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="NowRate" Style="{StaticResource Caption}" />
             </StackPanel>
         </Border>
 
         <!-- This month against the limit -->
-        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource Card}">
             <StackPanel Spacing="8">
                 <Grid>
-                    <TextBlock Text="{l:Tr Text='This month'}" Style="{StaticResource CardTitle}" />
-                    <TextBlock x:Name="LimitText" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="{l:Tr Text='This month'}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                        <c:InfoTip x:Name="MonthTip" />
+                    </StackPanel>
+                    <TextBlock x:Name="LimitText" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
-                <Grid>
-                    <TextBlock x:Name="MonthText" Style="{StaticResource BigNumber}" />
-                    <TextBlock x:Name="LeftText" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
-                </Grid>
+                <TextBlock x:Name="MonthText" Style="{StaticResource BigNumber}" FontSize="20" />
                 <ProgressBar x:Name="MonthBar" Maximum="1" Visibility="Collapsed" />
-                <TextBlock x:Name="MonthNote" Style="{StaticResource Caption}" />
+                <TextBlock x:Name="LeftText" Style="{StaticResource Caption}" />
             </StackPanel>
         </Border>
 
         <!-- Latest alerts -->
-        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}">
             <StackPanel Spacing="8">
-                <TextBlock Text="{l:Tr Text='Alerts'}" Style="{StaticResource CardTitle}" />
+                <Grid>
+                    <TextBlock Text="{l:Tr Text='Alerts'}" Style="{StaticResource CardTitle}" />
+                    <HyperlinkButton Content="{l:Tr Text='See all'}" HorizontalAlignment="Right" Padding="6,2" Click="OnAllAlerts" />
+                </Grid>
                 <StackPanel x:Name="AlertList" Spacing="10" />
-                <TextBlock x:Name="NoAlerts" Text="{l:Tr Text=&quot;Nothing new. You'll hear about new apps, new devices and limits here.&quot;}" Style="{StaticResource Caption}" Visibility="Collapsed" />
+                <TextBlock x:Name="NoAlerts" Text="{l:Tr Text='Nothing new.'}" Style="{StaticResource Caption}" Visibility="Collapsed" />
             </StackPanel>
         </Border>
     </Grid>
