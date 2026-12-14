@@ -51,7 +51,8 @@ public sealed partial class LanguageTests : IDisposable
             "Blue", "Iris", "Jade", "Sapphire", "Rose", "Saffron", "Copper",
         ];
         foreach (var m in more) yield return m;
-        // The survey Worker's refusals, shown as it sends them (survey/src/answer.ts).
+        // The survey Worker's refusals, shown as it sends them (survey/src/answer.ts, survey/src/index.ts).
+        yield return "These questions are closed now. Thank you all the same.";
         foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(Root(), "survey", "src", "answer.ts")), "return \"([^\"]+)\";"))
             yield return m.Groups[1].Value;
     }

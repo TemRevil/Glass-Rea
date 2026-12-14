@@ -142,7 +142,7 @@ From what they say about themselves on the local network: the name they send whe
 ## 🔒 Privacy
 
 > [!NOTE]
-> Glass-Rea sends nothing about your PC or your network anywhere. It asks GitHub once a day whether there's a new version, which you can turn off. If you answer its short survey, only your answers and the app's version are sent, and only when you click Send. Its service records only what you've allowed under Permissions, and Delete history removes what it recorded. See [PRIVACY.md](PRIVACY.md).
+> Glass-Rea sends nothing about your PC or your network anywhere. It asks GitHub once a day whether there's a new version, and its survey service whether there are new questions for you; you can turn off either. If you answer its survey or questions, only your answers and the app's version are sent, and only when you click Send. Its service records only what you've allowed under Permissions, and Delete history removes what it recorded. See [PRIVACY.md](PRIVACY.md).
 
 ---
 

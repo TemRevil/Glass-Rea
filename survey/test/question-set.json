@@ -1,0 +1,27 @@
+{
+  "id": "example-ideas",
+  "title": { "en": "A few questions", "zh-Hans": "几个问题" },
+  "message": { "en": "Three quick questions to help decide what Glass-Rea does next.", "zh-Hans": "三个简单的问题，帮助决定 Glass-Rea 接下来做什么。" },
+  "questions": [
+    {
+      "id": "use",
+      "type": "choice",
+      "text": { "en": "What do you use Glass-Rea for most?", "zh-Hans": "你最常用 Glass-Rea 做什么？" },
+      "options": [
+        { "id": "limit", "text": { "en": "Staying within a data limit", "zh-Hans": "控制在流量限额内" } },
+        { "id": "apps", "text": { "en": "Seeing what apps do", "zh-Hans": "查看应用在做什么" } },
+        { "id": "block", "text": { "en": "Blocking apps", "zh-Hans": "阻止应用联网" } }
+      ]
+    },
+    {
+      "id": "next",
+      "type": "choices",
+      "text": { "en": "What would you like next?", "zh-Hans": "你希望接下来有什么？" },
+      "options": [
+        { "id": "reports", "text": { "en": "Weekly reports", "zh-Hans": "每周报告" } },
+        { "id": "schedule", "text": { "en": "Block on a schedule", "zh-Hans": "按时间表阻止" } }
+      ]
+    },
+    { "id": "notes", "type": "notes", "text": { "en": "Anything else?", "zh-Hans": "还有别的吗？" } }
+  ]
+}

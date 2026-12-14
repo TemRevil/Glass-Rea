@@ -123,4 +123,4 @@ Settings > Apps > Installed apps > **Glass-Rea** > Uninstall. The person can kee
 
 ## 🔒 What it sends
 
-Nothing about the person or their network leaves the PC. The only requests are the daily update check to GitHub (can be turned off), during setup the .NET download from Microsoft, and the app's short survey (more languages? any notes?), sent only if they answer it and click Send. Details: [PRIVACY.md](PRIVACY.md).
+Nothing about the person or their network leaves the PC. The only requests are the daily update check to GitHub (can be turned off), during setup the .NET download from Microsoft, the app's short survey (more languages? any notes?), sent only if they answer it and click Send, and a once-a-day look for new survey questions, which can be turned off in Settings > Notifications. Details: [PRIVACY.md](PRIVACY.md).

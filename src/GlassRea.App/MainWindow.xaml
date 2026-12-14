@@ -110,6 +110,18 @@
                             <Button Content="{l:Tr Text=&quot;Don't ask again&quot;}" Click="OnSurveyNever" />
                         </StackPanel>
                     </InfoBar>
+                    <!-- Both copies: a question set from the survey Worker (Controls/QuestionsDialog.cs); its title and
+                         message are the set's own, set in code. -->
+                    <InfoBar x:Name="QuestionsBar" IsOpen="False" IsClosable="False" Severity="Informational">
+                        <InfoBar.IconSource>
+                            <FontIconSource Glyph="&#xE939;" />
+                        </InfoBar.IconSource>
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
+                            <Button Content="{l:Tr Text='Answer'}" Style="{StaticResource AccentButtonStyle}" Click="OnQuestionsNow" />
+                            <Button Content="{l:Tr Text='Not now'}" Click="OnQuestionsLater" />
+                            <Button Content="{l:Tr Text=&quot;Don't ask again&quot;}" Click="OnQuestionsNever" />
+                        </StackPanel>
+                    </InfoBar>
                 </StackPanel>
             </Grid>
 

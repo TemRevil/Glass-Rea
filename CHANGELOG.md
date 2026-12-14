@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Glass-Rea can ask new questions without an update: now and then a short set of questions, offered once as a Windows notification and then in a bar in the window (a week apart, three times at most), in English or Chinese. The app looks for new questions once a day; Settings > Notifications > Questions to improve Glass-Rea turns that off, and it starts off if you told the survey you'd rather not be asked. Answers are sent only when you click Send (PRIVACY.md).
+
 ## 1.2.15
 
 - Glass-Rea is in Simplified Chinese as well as English: every page, alert, notification, the survey and setup. It follows Windows' display language (any Chinese gets Chinese), and Settings > General > Language picks English or 中文; Glass-Rea opens again in it. Alerts from earlier versions are worded in the chosen language too.

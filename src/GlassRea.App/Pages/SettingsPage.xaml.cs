@@ -198,6 +198,7 @@ public sealed partial class SettingsPage : UserControl, IPage
         MinimizeTrayBox.IsOn = p.MinimizeToTray;
         CloseTrayBox.IsOn = p.CloseToTray;
         ShowNotifyBox.IsOn = p.ShowNotifications;
+        QuestionsBox.IsOn = Preferences.QuestionsAllowed;
     }
 
     /// <summary>
@@ -279,6 +280,13 @@ public sealed partial class SettingsPage : UserControl, IPage
             p.CloseToTray = CloseTrayBox.IsOn;
             p.ShowNotifications = ShowNotifyBox.IsOn;
         });
+    }
+
+    /// <summary>Off, Glass-Rea stops looking for question sets (Support/QuestionSets.cs) and offers none.</summary>
+    private void OnQuestions(object sender, RoutedEventArgs e)
+    {
+        if (_loading || QuestionsBox.IsOn == Preferences.QuestionsAllowed) return;
+        Preferences.Update(p => p.QuestionsOn = QuestionsBox.IsOn);
     }
 
     private void OnUltra(object sender, RoutedEventArgs e)

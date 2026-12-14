@@ -5,13 +5,16 @@ namespace GlassRea.Core.Survey;
 
 public sealed record SurveyLanguage(string Id, string Name);
 
+public sealed record SetLimits(string[] Languages, int IdMax, int TitleMax, int MessageMax, int QuestionsMax, int OptionsMax,
+    int QuestionMax, int OptionMax, int TextMax, int NotesMax);
+
 /// <summary>
 /// The survey in Settings > About > Send feedback: its languages and limits come from <c>survey/form.json</c>, which the
 /// Cloudflare Worker that keeps the answers (<c>survey/src/answer.ts</c>) checks them against.
 /// </summary>
 public static class SurveyForm
 {
-    private sealed record Form(int NotesMax, int OtherLanguageMax, SurveyLanguage[] Languages);
+    private sealed record Form(int NotesMax, int OtherLanguageMax, SurveyLanguage[] Languages, SetLimits Asks);
 
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
     private static readonly Form Definition = Load();
@@ -19,6 +22,8 @@ public static class SurveyForm
     public static int NotesMax => Definition.NotesMax;
     public static int OtherLanguageMax => Definition.OtherLanguageMax;
     public static IReadOnlyList<SurveyLanguage> Languages => Definition.Languages;
+    /// <summary>The limits of a question set (<see cref="QuestionSet"/>), the same ones the Worker checks.</summary>
+    public static SetLimits SetLimits => Definition.Asks;
 
     private static Form Load()
     {

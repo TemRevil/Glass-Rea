@@ -136,6 +136,7 @@ public sealed partial class MainWindow : Window
         _timeInFront = TimeSpan.Zero;
         RateBar.IsOpen = false;
         SurveyBar.IsOpen = false;
+        QuestionsBar.IsOpen = false;
         App.Current.TrimMemorySoon();
     }
 
@@ -387,20 +388,28 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private void AskSomething()
     {
-        if (RateBar.IsOpen || SurveyBar.IsOpen) return;
+        if (RateBar.IsOpen || SurveyBar.IsOpen || QuestionsBar.IsOpen) return;
         var p = Preferences.State;
         var today = DateOnly.FromDateTime(DateTime.Now);
-        var ask = Asks.Next(Packaging.IsPackaged, p.DaysUsed, today, _timeInFront, p.RatingAsked, p.RatingDone, p.SurveyAsked, p.SurveyAsks, p.SurveyDone);
+        var ask = Asks.Next(Packaging.IsPackaged, p.DaysUsed, today, _timeInFront, p.RatingAsked, p.RatingDone, p.SurveyAsked, p.SurveyAsks, p.SurveyDone,
+            QuestionSets.State);
         if (ask == Ask.None || !Calm()) return;
-        if (ask == Ask.Rating)
+        switch (ask)
         {
-            Preferences.Update(s => s.RatingAsked = today);
-            RateBar.IsOpen = true;
-        }
-        else
-        {
-            Preferences.Update(s => { s.SurveyAsked = today; s.SurveyAsks++; });
-            SurveyBar.IsOpen = true;
+            case Ask.Rating:
+                Preferences.Update(s => s.RatingAsked = today);
+                RateBar.IsOpen = true;
+                break;
+            case Ask.Survey:
+                Preferences.Update(s => { s.SurveyAsked = today; s.SurveyAsks++; });
+                SurveyBar.IsOpen = true;
+                break;
+            case Ask.Questions when QuestionSets.Current is { } set:
+                QuestionSets.Offered(today);
+                QuestionsBar.Title = set.Title.ToString();
+                QuestionsBar.Message = set.Message.ToString();
+                QuestionsBar.IsOpen = true;
+                break;
         }
     }
 
@@ -435,6 +444,26 @@ public sealed partial class MainWindow : Window
     {
         SurveyBar.IsOpen = false;
         Preferences.Update(s => s.SurveyDone = true);
+    }
+
+    private void OnQuestionsNow(object sender, RoutedEventArgs e) => OpenQuestions();
+
+    /// <summary>The open question set's dialog, from its bar or its notification; Cancel counts as "Not now".</summary>
+    public async void OpenQuestions()
+    {
+        QuestionsBar.IsOpen = false;
+        if (QuestionSets.Current is not { } set || QuestionSets.State.Done) return;
+        if (!Root.IsLoaded) { Root.Loaded += (_, _) => OpenQuestions(); return; }
+        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Count > 0) return; // another dialog is open
+        await QuestionsDialog.Open(Root.XamlRoot, set);
+    }
+
+    private void OnQuestionsLater(object sender, RoutedEventArgs e) => QuestionsBar.IsOpen = false;
+
+    private void OnQuestionsNever(object sender, RoutedEventArgs e)
+    {
+        QuestionsBar.IsOpen = false;
+        QuestionSets.Finish();
     }
 
     // ---------- permissions ----------

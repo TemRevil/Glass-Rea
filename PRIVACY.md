@@ -16,7 +16,9 @@ How much each app sends and receives and on which network (by the name Windows g
 
 **Checking for updates.** The app asks GitHub (`github.com`, and `api.github.com` when a release has no description file) for Glass-Rea's latest release once a day, and when you click Check in Settings > About. When a new version is out and you choose to install it, the setup is downloaded from GitHub. These requests carry only what any web request does: your IP address, and the app's name and version ("Glass-Rea/1.2.0"). Turn off **Check for updates automatically** in Settings > About and the app contacts GitHub only when you click Check. GitHub's privacy statement: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
-That is the only thing the app or the service sends over the internet by itself.
+**Looking for questions.** Now and then Glass-Rea has a few questions to help decide what to build next. Once a day the app asks Glass-Rea's survey service on Cloudflare (`glass-rea.temrevil.workers.dev`) whether there are new ones. The request carries only what any web request does: your IP address, and the app's name and version. The questions arrive as plain text; nothing is sent back unless you answer them (below). A new set is offered once as a Windows notification, then in a bar in the window, a week apart and three times at most. Turn off **Questions to improve Glass-Rea** in Settings > Notifications and the app stops asking. It starts off if you told the survey you'd rather not be asked.
+
+Those are the only things the app or the service sends over the internet by itself.
 
 ## When you answer the survey
 
@@ -25,6 +27,8 @@ That is the only thing the app or the service sends over the internet by itself.
 What's sent: your answers, the app's version (such as 1.2.13), and whether it's the Microsoft Store or the setup version. Nothing else about you or your PC. It goes to Glass-Rea's own survey service on Cloudflare (`glass-rea.temrevil.workers.dev`), which keeps the answers in a Cloudflare D1 database and reads them only to decide what to build next. Please don't write names, emails or other personal details in your notes.
 
 To keep one person from sending hundreds of answers, the service counts answers per sender for the day: it keeps a one-way code made from your internet address, a secret and the date, which can't be turned back into the address, and deletes it the next day. Your address itself isn't stored. Cloudflare handles the request as described in its privacy policy: https://www.cloudflare.com/privacypolicy/
+
+**Questions** offered by the app (above) work the same way: nothing is sent until you click Send, and what's sent is your answers, the app's version, whether it's the Microsoft Store or the setup version, and the language the questions were shown in, to the same survey service, counted against the same daily limit.
 
 Answers carry no name, so they can't be looked up by person. To have one removed, open an issue quoting what you wrote and the day you sent it.
 

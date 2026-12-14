@@ -134,6 +134,13 @@
                                     <ToggleSwitch x:Name="PresenceBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnAlerts" AutomationProperties.Name="{l:Tr Text='Alert when a device leaves or comes back'}" />
                                 </Grid>
                             </Border>
+                            <Border Style="{StaticResource Row}">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Questions to improve Glass-Rea'}" /><TextBlock Text="{l:Tr Text='Now and then, a few questions. Glass-Rea looks for new ones once a day.'}" Style="{StaticResource Caption}" TextWrapping="Wrap" /></StackPanel>
+                                    <ToggleSwitch x:Name="QuestionsBox" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" Toggled="OnQuestions" AutomationProperties.Name="{l:Tr Text='Questions to improve Glass-Rea'}" />
+                                </Grid>
+                            </Border>
                             <TextBlock Text="{l:Tr Text='Data limit warnings are always on once a limit is set, at 80% and at 100%.'}" Style="{StaticResource Caption}" />
                         </StackPanel>
                     </Border>

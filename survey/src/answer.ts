@@ -22,10 +22,10 @@ export const BODY_MAX = 16_384;
 export const PER_SENDER_PER_DAY = 3;
 export const PER_DAY = 1000;
 
-const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
+export const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 
 /** Trimmed text with control characters other than line breaks and tabs removed. */
-function clean(s: string): string {
+export function clean(s: string): string {
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
 }
 

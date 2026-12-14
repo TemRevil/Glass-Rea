@@ -50,6 +50,9 @@ public partial class App : Application
         _ = ListenForShowRequests(_stop.Token);
         _ = WatchAlerts(_stop.Token);
         _ = ApplySavedPriority(_stop.Token);
+        // A new question set is offered first as a notification; clicking it opens the questions.
+        _ = QuestionSets.Watch(set => _ui.TryEnqueue(() => Notify(set.Title.ToString(), L.Sentences(set.Message.ToString(), L.T("Click to answer.")),
+            onClick: () => _ui.TryEnqueue(() => { ShowWindow(); _window?.OpenQuestions(); }))), _stop.Token);
         // The Store updates its copy itself.
         if (!Packaging.IsPackaged) _ = Updater.Watch(release => _ui.TryEnqueue(() => Notify(L.F("Glass-Rea {0} is available", release.Version.ToString(3)),
             L.T("Click to see what's new and install it from Settings > About."), onClick: () => _ui.TryEnqueue(() =>

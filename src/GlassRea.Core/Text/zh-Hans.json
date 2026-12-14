@@ -583,5 +583,10 @@
   "See what every app does with your internet": "看清每个应用用你的网络做了什么",
   "Glass-Rea's service only answers Glass-Rea's own app.": "Glass-Rea 的服务只回应 Glass-Rea 自己的应用。",
   "Previous period": "上一个时段",
-  "Next period": "下一个时段"
+  "Next period": "下一个时段",
+  "Questions to improve Glass-Rea": "帮助改进 Glass-Rea 的问题",
+  "Now and then, a few questions. Glass-Rea looks for new ones once a day.": "偶尔会有几个问题。Glass-Rea 每天查看一次是否有新问题。",
+  "Please leave out names, emails and other personal details.": "请不要填写姓名、邮箱等个人信息。",
+  "Click to answer.": "点按即可回答。",
+  "These questions are closed now. Thank you all the same.": "这些问题已经结束了，仍然感谢你。"
 }

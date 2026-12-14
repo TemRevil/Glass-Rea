@@ -41,6 +41,18 @@ public sealed class PreferencesState
     /// answered. Kept for asks to come; the rating bar doesn't read it.
     /// </summary>
     public bool? WantsAsks { get; set; }
+    /// <summary>
+    /// Settings > Notifications > Questions to improve Glass-Rea: look for a question set once a day and offer it
+    /// (Support/QuestionSets.cs). Null until changed there, which follows the survey's answer on being asked (<see cref="WantsAsks"/>).
+    /// </summary>
+    public bool? QuestionsOn { get; set; }
+    /// <summary>The question set on offer and where it stands here (Core/Survey/Asks.cs <c>SetState</c>).</summary>
+    public string? SetId { get; set; }
+    public DateOnly? SetAsked { get; set; }
+    public int SetAsks { get; set; }
+    public bool SetDone { get; set; }
+    /// <summary>Unix seconds of the last look for a question set that got an answer from the Worker.</summary>
+    public long LastSetCheck { get; set; }
     /// <summary>The language chosen in Settings > General (<c>Core/Text/L.cs</c>); null to follow Windows.</summary>
     public string? Language { get; set; }
 }
@@ -51,6 +63,9 @@ public static class Preferences
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Glass-Rea", "preferences.json");
 
     public static PreferencesState State { get; private set; } = new();
+
+    /// <summary>Glass-Rea may look for question sets and offer them: on unless turned off, or the survey was told No.</summary>
+    public static bool QuestionsAllowed => State.QuestionsOn ?? State.WantsAsks != false;
 
     public static void Load()
     {

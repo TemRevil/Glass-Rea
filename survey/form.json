@@ -1,6 +1,18 @@
 {
   "notesMax": 2000,
   "otherLanguageMax": 60,
+  "asks": {
+    "languages": ["en", "zh-Hans"],
+    "idMax": 40,
+    "titleMax": 60,
+    "messageMax": 200,
+    "questionsMax": 6,
+    "optionsMax": 8,
+    "questionMax": 200,
+    "optionMax": 80,
+    "textMax": 300,
+    "notesMax": 2000
+  },
   "languages": [
     { "id": "ar", "name": "Arabic (العربية)" },
     { "id": "zh-Hans", "name": "Chinese, Simplified (简体中文)" },
