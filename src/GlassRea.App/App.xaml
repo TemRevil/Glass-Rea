@@ -37,7 +37,6 @@
             </LinearGradientBrush>
             <ThemeShadow x:Key="GlassShadow" />
 
-            <CornerRadius x:Key="CardRadius">12</CornerRadius>
 
             <Style x:Key="Card" TargetType="Border">
                 <Setter Property="Background" Value="{StaticResource CardBrush}" />

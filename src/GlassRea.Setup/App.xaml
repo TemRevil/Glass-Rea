@@ -18,7 +18,6 @@
             <SolidColorBrush x:Key="RowBrush" Color="#8CFFFFFF" />
             <SolidColorBrush x:Key="GlassTintBrush" Color="#4DFFFFFF" />
             <SolidColorBrush x:Key="InkBrush" Color="#BFFFFFFF" />
-            <SolidColorBrush x:Key="EdgeBrush" Color="#99F3F3F3" />
             <SolidColorBrush x:Key="GlowBrush" Color="#66FFFFFF" />
             <SolidColorBrush x:Key="TextBrush" Color="White" />
             <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C5FFFFFF" />

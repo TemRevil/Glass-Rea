@@ -153,8 +153,8 @@ public static class Appearance
             ThemeChoice.Light => false,
             _ => Application.Current.RequestedTheme == ApplicationTheme.Dark,
         };
-        var (accent, _, _, _, light, dark) = Colours();
-        SetSystemAccent(Application.Current.Resources, accent, light, dark);
+        var (_, _, _, _, light, dark) = Colours();
+        SetSystemAccent(Application.Current.Resources, light, dark);
     }
 
     /// <summary>Connects the window. Call once, after its content exists.</summary>
@@ -249,7 +249,7 @@ public static class Appearance
         if (refreshAccent && _accentApplied != accentNow)
         {
             _accentApplied = accentNow;
-            SetSystemAccent(res, accent, accentLight, accentDark);
+            SetSystemAccent(res, accentLight, accentDark);
         }
         _backdrop?.Update(IsDark, State.Blur, glass);
         _titleBar?.Invoke(IsDark);
@@ -279,7 +279,7 @@ public static class Appearance
     /// are pinned per theme as well (some controls resolve them once, so the ramp alone leaves them on Windows'
     /// accent), and re-applying the theme makes already-loaded controls pick everything up.
     /// </summary>
-    private static void SetSystemAccent(ResourceDictionary res, Color accent, Color light, Color dark)
+    private static void SetSystemAccent(ResourceDictionary res, Color light, Color dark)
     {
         var ramp = new Dictionary<string, Color>
         {
