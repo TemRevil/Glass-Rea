@@ -2,7 +2,7 @@
   "notesMax": 2000,
   "otherLanguageMax": 60,
   "asks": {
-    "languages": ["en", "zh-Hans"],
+    "languages": ["en", "fr", "zh-Hans"],
     "idMax": 40,
     "titleMax": 60,
     "messageMax": 200,

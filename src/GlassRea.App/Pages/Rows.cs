@@ -88,7 +88,7 @@ public static class Bars
             var d = start.AddDays(i);
             byDay.TryGetValue(d.Year * 10000 + d.Month * 100 + d.Day, out var t);
             var label = L.Date(d, kind == Periods.Kind.Week ? "ddd" : "d MMM");
-            return new Controls.Bar(label, t?.NetIn ?? 0, t?.NetOut ?? 0, L.Date(d, "dddd d MMM"));
+            return new Controls.Bar(label, t?.NetIn ?? 0, t?.NetOut ?? 0, L.Capital(L.Date(d, "dddd d MMM")));
         }).ToList();
     }
 }

@@ -17,7 +17,9 @@ test("the sample set is kept as written", () => {
 test("every text needs every language, one plain line within its limit", () => {
   const noChinese = copy(); delete noChinese.title["zh-Hans"];
   assert.throws(() => parseQuestionSet(noChinese), /title needs its zh-Hans text/);
-  const extra = copy(); extra.title.fr = "Quelques questions";
+  const noFrench = copy(); delete noFrench.title.fr;
+  assert.throws(() => parseQuestionSet(noFrench), /title needs its fr text/);
+  const extra = copy(); extra.title.de = "Ein paar Fragen";
   assert.throws(() => parseQuestionSet(extra), /language the app doesn't show/);
   const markup = copy(); markup.message.en = "Click <a href='x'>here</a>";
   assert.throws(() => parseQuestionSet(markup), /plain text/);
@@ -51,6 +53,6 @@ test("answers outside the set are refused", () => {
   assert.throws(() => parseAskAnswer({ ...answer, responses: { next: ["reports", "nope"] } }, set), /list of its options/);
   assert.throws(() => parseAskAnswer({ ...answer, responses: { who: "x" } }, set), /no question who/);
   assert.throws(() => parseAskAnswer({ ...answer, responses: { notes: "x".repeat(LIMITS.notesMax + 1) } }, set), /too long/);
-  assert.throws(() => parseAskAnswer({ ...answer, language: "fr" }, set), /language/);
+  assert.throws(() => parseAskAnswer({ ...answer, language: "de" }, set), /language/);
   assert.throws(() => parseAskAnswer({ ...answer, responses: { notes: "   ", next: [] } }, set), /empty/);
 });

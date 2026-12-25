@@ -37,6 +37,8 @@ public sealed class QuestionSetTests : IDisposable
         Assert.Equal("A few questions", set.Title.ToString());
         L.Use(L.Chinese);
         Assert.Equal("几个问题", set.Title.ToString());
+        L.Use(L.French);
+        Assert.Equal("Quelques questions", set.Title.ToString());
     }
 
     [Fact]
@@ -44,6 +46,7 @@ public sealed class QuestionSetTests : IDisposable
     {
         Assert.Null(QuestionSet.Parse("not json"));
         Assert.Null(QuestionSet.Parse(Changed(n => n["title"]!.AsObject().Remove("zh-Hans"))));
+        Assert.Null(QuestionSet.Parse(Changed(n => n["title"]!.AsObject().Remove("fr"))));
         Assert.Null(QuestionSet.Parse(Changed(n => n["message"]!["en"] = "Click <a href='x'>here</a>")));
         Assert.Null(QuestionSet.Parse(Changed(n => n["message"]!["en"] = "two\nlines")));
         Assert.Null(QuestionSet.Parse(Changed(n => n["questions"]![0]!["type"] = "slider")));
@@ -103,5 +106,21 @@ public sealed class QuestionSetTests : IDisposable
         Assert.Equal(Ask.Rating, Next(s: set with { Done = true }));
         Assert.Equal(Ask.None, Next(s: set with { Asked = Today, Times = 1 })); // notified today
         Assert.Equal(Ask.None, Next(ratingAsked: Today));
+    }
+
+    [Fact]
+    public void NewsIsToldOnceBeforeAnyAskAndNotToThoseWhoSaidNo()
+    {
+        var updated = new NewsState(null, null, null);
+        Ask Next(NewsState? news, DateOnly? ratingAsked = null, TimeSpan? inFront = null) =>
+            Asks.Next(true, 9, Today, inFront ?? Settled, ratingAsked, false, null, 0, false, null, news);
+        Assert.Equal(Ask.News, Next(updated));
+        Assert.Equal(Ask.News, Next(updated with { Seen = "older news", Shown = Today.AddDays(-30) }));
+        Assert.Equal(Ask.Survey, Next(updated with { Wanted = false }));
+        Assert.Equal(Ask.None, Next(updated, inFront: Settled - TimeSpan.FromSeconds(1)));
+        Assert.Equal(Ask.None, Next(updated, ratingAsked: Today));
+        Assert.Equal(Ask.None, Next(new(News.Latest, Today, null))); // told today: no other ask until tomorrow
+        Assert.Equal(Ask.Survey, Next(new(News.Latest, Today.AddDays(-1), null)));
+        Assert.Equal(Ask.Survey, Next(null));
     }
 }

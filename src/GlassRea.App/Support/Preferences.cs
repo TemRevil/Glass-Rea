@@ -38,9 +38,12 @@ public sealed class PreferencesState
     public bool SurveyDone { get; set; }
     /// <summary>
     /// The survey's second answer: would they like to be asked for feedback, or told what's new, now and then. Null until
-    /// answered. Kept for asks to come; the rating bar doesn't read it.
+    /// answered. News and question sets follow it; the rating bar doesn't read it.
     /// </summary>
     public bool? WantsAsks { get; set; }
+    /// <summary>The last piece of news the window told, and the day it did (Core/Survey/Asks.cs <c>News</c>).</summary>
+    public string? NewsSeen { get; set; }
+    public DateOnly? NewsShown { get; set; }
     /// <summary>
     /// Settings > Notifications > Questions to improve Glass-Rea: look for a question set once a day and offer it
     /// (Support/QuestionSets.cs). Null until changed there, which follows the survey's answer on being asked (<see cref="WantsAsks"/>).

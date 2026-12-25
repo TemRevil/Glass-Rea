@@ -12,5 +12,6 @@
     <EmbeddedResource Include="..\..\survey\form.json" LogicalName="survey-form.json" />
     <!-- The words on screen in Chinese, by their English (Text/L.cs). -->
     <EmbeddedResource Include="Text\zh-Hans.json" LogicalName="words-zh-Hans.json" />
+    <EmbeddedResource Include="Text\fr.json" LogicalName="words-fr.json" />
   </ItemGroup>
 </Project>

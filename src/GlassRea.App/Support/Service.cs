@@ -1,4 +1,3 @@
-using System.Globalization;
 using GlassRea.Core.Protocol;
 using GlassRea.Core.Text;
 
@@ -50,14 +49,12 @@ public static class Service
     public static bool IsOffline(Exception e) => e is TimeoutException or IOException or UnauthorizedAccessException or OperationCanceledException;
 }
 
-/// <summary>Text for numbers, sizes and dates. Invariant culture throughout, so digits are always 0-9.</summary>
+/// <summary>Text for numbers, sizes and dates. Written by <see cref="L"/>, so digits are always 0-9.</summary>
 public static class Fmt
 {
-    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
-
     public static string Bytes(long b) => Core.Alerts.Bytes.Format(b);
 
-    public static string Rate(long bytesPerSec) => bytesPerSec <= 0 ? "0 B/s" : Bytes(bytesPerSec) + "/s";
+    public static string Rate(long bytesPerSec) => Bytes(Math.Max(0, bytesPerSec)) + "/s";
 
     public static string Date(long unix) => L.Date(DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime(), "d MMM yyyy");
 
@@ -74,9 +71,9 @@ public static class Fmt
 
     public static bool TryParseNumber(string text, out double value) => Core.Text.Numbers.TryParse(text, out value);
 
-    public static string Number(double v) => v.ToString("0.##", Inv);
+    public static string Number(double v) => L.Number(v);
 
-    public static string Percent(double share) => Math.Round(share * 100).ToString(Inv) + "%";
+    public static string Percent(double share) => L.Percent((int)Math.Round(share * 100));
 }
 
 /// <summary>
@@ -166,7 +163,7 @@ public static class Periods
                     : $"{L.Date(start, "d MMM")} - {L.Date(end.AddDays(-1), "d MMM yyyy")}";
                 break;
         }
-        return (new DateTimeOffset(start).ToUnixTimeSeconds(), new DateTimeOffset(end).ToUnixTimeSeconds(), label);
+        return (new DateTimeOffset(start).ToUnixTimeSeconds(), new DateTimeOffset(end).ToUnixTimeSeconds(), L.Capital(label));
     }
 
     public static DateTime Step(Kind kind, DateTime anchor, int direction) => kind switch

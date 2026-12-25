@@ -174,7 +174,7 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="80" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Daily limit'}" VerticalAlignment="Center" /><c:InfoTip Text="{l:Tr Text='Starts again at midnight'}" /></StackPanel>
                                     <TextBox x:Name="DailyBox" Grid.Column="1" InputScope="Number" TextAlignment="Right" PlaceholderText="{l:Tr Text='None'}" LostFocus="OnLimits" AutomationProperties.Name="{l:Tr Text='Daily limit in GB'}" />
-                                    <TextBlock Grid.Column="2" Text="GB" VerticalAlignment="Center" Style="{StaticResource Muted}" />
+                                    <TextBlock Grid.Column="2" Text="{l:Tr Text='GB'}" VerticalAlignment="Center" Style="{StaticResource Muted}" />
                                 </Grid>
                             </Border>
                             <Border Style="{StaticResource Row}">
@@ -182,7 +182,7 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="80" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center"><TextBlock Text="{l:Tr Text='Monthly limit'}" /><TextBlock x:Name="MonthlyResetText" Text="{l:Tr Text='Starts again on the 1st'}" Style="{StaticResource Caption}" /></StackPanel>
                                     <TextBox x:Name="MonthlyBox" Grid.Column="1" InputScope="Number" TextAlignment="Right" PlaceholderText="{l:Tr Text='None'}" LostFocus="OnLimits" AutomationProperties.Name="{l:Tr Text='Monthly limit in GB'}" />
-                                    <TextBlock Grid.Column="2" Text="GB" VerticalAlignment="Center" Style="{StaticResource Muted}" />
+                                    <TextBlock Grid.Column="2" Text="{l:Tr Text='GB'}" VerticalAlignment="Center" Style="{StaticResource Muted}" />
                                 </Grid>
                             </Border>
                             <TextBlock x:Name="LimitsNote" Style="{StaticResource Caption}" Visibility="Collapsed" />

@@ -27,7 +27,7 @@ public sealed partial class SettingsPage : UserControl, IPage
     private const double Gb = 1024d * 1024 * 1024;
     private static readonly string[] PriorityValues = [Priority.Normal, Priority.AboveNormal, Priority.High];
     private static int _section; // the section stays picked between visits
-    public const int About = 4;
+    public const int General = 0, About = 4;
     private static event Action<int>? SectionRequested;
     private bool _checking, _installing;
     private readonly Dictionary<string, Button> _swatches = [];
@@ -48,9 +48,9 @@ public sealed partial class SettingsPage : UserControl, IPage
         WeekPick.SelectionChanged += _ => OnCycle(WeekPick, null!);
         ShowLocalSettings();
         ThemePick.SetItems(L.T("System"), L.T("Light"), L.T("Dark"));
-        // Each language in its own words, so anyone can find theirs. Until one is picked, Windows' language is used.
-        LanguagePick.ItemsSource = new List<string> { "English", "中文" };
-        LanguagePick.SelectedIndex = L.Current == L.Chinese ? 1 : 0;
+        // Until one is picked, Windows' language is used.
+        LanguagePick.ItemsSource = L.Languages.Select(l => l.Name).ToList();
+        LanguagePick.SelectedIndex = L.Languages.ToList().FindIndex(l => l.Id == L.Current);
         LanguagePick.SelectionChanged += (_, _) => OnLanguage(LanguagePick.SelectedIndex);
         ThemePick.SelectionChanged += i => Appearance.Update(s => s.Theme = (ThemeChoice)i);
         Swatches.ItemsSource = Appearance.Palettes.Select(Swatch).ToList();
@@ -389,7 +389,6 @@ public sealed partial class SettingsPage : UserControl, IPage
     private ColorPicker? _tintPicker;
 
     private static string Number(int v) => v.ToString(CultureInfo.InvariantCulture);
-    private static string Percent(int v) => $"{Number(v)}%";
 
     /// <summary>The same controls as RealGlass's, in its order (Frosting is Blur, Glass opacity the inverse of Glass).</summary>
     private static readonly GlassSetting[] GlassSettings =
@@ -398,18 +397,18 @@ public sealed partial class SettingsPage : UserControl, IPage
             s => s.Aberration, (s, v) => s.Aberration = v, Number),
         new(L.T("Frosting"), L.T("How much the glass softens what's behind it"), 0, 100, s => s.Blur, (s, v) => s.Blur = v, Number),
         new(L.T("Glass opacity"), L.T("How solid the glass and the cards are"), 0, 100,
-            s => 100 - s.Glass, (s, v) => s.Glass = 100 - v, Percent),
-        new(L.T("Light strength"), L.T("How brightly the edge catches the light"), 0, 300, s => s.Light, (s, v) => s.Light = v, Percent),
-        new(L.T("Edge smoothness"), L.T("How softly the glass fades in at its edge"), 0, 100, s => s.Softness, (s, v) => s.Softness = v, Percent),
+            s => 100 - s.Glass, (s, v) => s.Glass = 100 - v, L.Percent),
+        new(L.T("Light strength"), L.T("How brightly the edge catches the light"), 0, 300, s => s.Light, (s, v) => s.Light = v, L.Percent),
+        new(L.T("Edge smoothness"), L.T("How softly the glass fades in at its edge"), 0, 100, s => s.Softness, (s, v) => s.Softness = v, L.Percent),
         new(L.T("Refraction index"), L.T("How strongly the edge bends what's behind it. Glass is 1.50, diamond 2.42"), 110, 250,
-            s => s.Ior, (s, v) => s.Ior = v, v => (v / 100.0).ToString("0.00", CultureInfo.InvariantCulture)),
+            s => s.Ior, (s, v) => s.Ior = v, v => L.Number(v / 100.0, "0.00")),
         new(L.T("Corner radius"), L.T("How round the corners are, as a share of each shape's own"), 0, 100,
-            s => s.Corners, (s, v) => s.Corners = v, Percent),
+            s => s.Corners, (s, v) => s.Corners = v, L.Percent),
         new(L.T("Specular shininess"), L.T("Higher makes the highlight smaller and sharper"), 1, 100,
             s => s.Shininess, (s, v) => s.Shininess = v, Number),
         new(L.T("Thickness"), L.T("How tall the edge stands. Thicker glass bends light further"), 10, 300,
-            s => s.Thickness, (s, v) => s.Thickness = v, Percent),
-        new(L.T("Tint strength"), L.T("How much the tint colour shows"), 0, 100, s => s.Tint, (s, v) => s.Tint = v, Percent),
+            s => s.Thickness, (s, v) => s.Thickness = v, L.Percent),
+        new(L.T("Tint strength"), L.T("How much the tint colour shows"), 0, 100, s => s.Tint, (s, v) => s.Tint = v, L.Percent),
     ];
 
     /// <summary>The glass settings shown without opening "More glass settings": how soft, how solid, how round.</summary>
@@ -748,8 +747,8 @@ public sealed partial class SettingsPage : UserControl, IPage
     /// <summary>Settings > General > Language: kept for this Windows user, and Glass-Rea opens again in it.</summary>
     private void OnLanguage(int index)
     {
-        var language = index == 1 ? L.Chinese : L.English;
-        if (language == L.Current) return;
+        if (index < 0 || L.Languages[index].Id == L.Current) return;
+        var language = L.Languages[index].Id;
         Preferences.Update(s => s.Language = language);
         App.Current.Restart();
     }

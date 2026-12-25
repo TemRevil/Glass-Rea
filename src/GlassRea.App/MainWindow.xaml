@@ -85,6 +85,16 @@
                             <Button Content="{l:Tr Text='Remove the other copy'}" Click="OnRemoveOtherCopy" />
                         </InfoBar.ActionButton>
                     </InfoBar>
+                    <!-- Both copies: what's new, told once (Core/Survey/Asks.cs News). New words here need a new News.Latest. -->
+                    <InfoBar x:Name="NewsBar" IsOpen="False" IsClosable="True" Severity="Informational"
+                             Title="{l:Tr Text='Glass-Rea now comes in French too'}" Message="{l:Tr Text='Pick your language in Settings > General > Language.'}">
+                        <InfoBar.IconSource>
+                            <FontIconSource Glyph="&#xE774;" />
+                        </InfoBar.IconSource>
+                        <InfoBar.ActionButton>
+                            <Button Content="{l:Tr Text='Choose language'}" Click="OnChooseLanguage" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
                     <!-- The Store copy asks for a rating (Core/Rating/RatingAsk.cs). Opened only as the person moves to
                          another page, like FeatureOff, so the page doesn't move under what they're reading. -->
                     <InfoBar x:Name="RateBar" IsOpen="False" IsClosable="False" Severity="Informational" Title="{l:Tr Text='Enjoying Glass-Rea?'}"

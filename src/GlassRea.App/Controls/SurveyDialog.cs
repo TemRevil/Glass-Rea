@@ -61,7 +61,7 @@ public sealed class SurveyDialog : ContentDialog
             Refresh();
         };
         var grid = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, MaximumRowsOrColumns = 2, ItemWidth = 220 };
-        foreach (var language in SurveyForm.Languages)
+        foreach (var language in SurveyForm.Languages.Where(s => L.Languages.All(l => l.Id != s.Id))) // the ones it isn't in yet
         {
             var box = new CheckBox { Content = language.Name, MinWidth = 0 };
             _languages.Add((language.Id, box));

@@ -2,7 +2,28 @@ using GlassRea.Core.Rating;
 
 namespace GlassRea.Core.Survey;
 
-public enum Ask { None, Rating, Survey, Questions }
+public enum Ask { None, News, Rating, Survey, Questions }
+
+/// <summary>What this PC has been told of what's new, kept in the app's preferences.</summary>
+/// <param name="Seen">The id of the last piece of news shown, or already there when the app was first used.</param>
+/// <param name="Shown">The day it was shown.</param>
+/// <param name="Wanted">The survey's answer on being told what's new now and then; null until answered.</param>
+public sealed record NewsState(string? Seen, DateOnly? Shown, bool? Wanted)
+{
+    public static readonly NewsState None = new(News.Latest, null, null);
+}
+
+/// <summary>
+/// The one piece of news the window tells in a bar (NewsBar in MainWindow.xaml), once. Someone who told the survey not
+/// to say what's new never sees it, and neither does anyone who first used the app with it already in.
+/// </summary>
+public static class News
+{
+    /// <summary>Change it with the bar's words, and everyone is told once more.</summary>
+    public const string Latest = "french";
+
+    public static bool Due(NewsState s, TimeSpan inFront) => s.Seen != Latest && s.Wanted != false && inFront >= RatingAsk.Settled;
+}
 
 /// <summary>Where a question set (<see cref="QuestionSet"/>) stands on this PC, kept in the app's preferences.</summary>
 /// <param name="Ready">A set is open, its questions are here, and the person lets Glass-Rea ask.</param>
@@ -37,7 +58,7 @@ public static class SetAsk
 
 /// <summary>
 /// Which bar, if any, opens: checked 5 seconds after the window comes to the front, and as a tab is clicked. One ask a
-/// day at most. The survey goes first when it's due, then a question set, since both are asked only a few times while
+/// day at most, news included. News goes first, as it's told once; then the survey when it's due, then a question set, since both are asked only a few times while
 /// the Store copy's rating is asked daily and would otherwise always take the day.
 /// </summary>
 public static class Asks
@@ -46,10 +67,12 @@ public static class Asks
         bool store, int daysUsed, DateOnly today, TimeSpan inFront,
         DateOnly? ratingAsked, bool ratingDone,
         DateOnly? surveyAsked, int surveyAsks, bool surveyDone,
-        SetState? set = null)
+        SetState? set = null, NewsState? news = null)
     {
         set ??= SetState.None;
-        if (ratingAsked == today || surveyAsked == today || set.Asked == today) return Ask.None;
+        news ??= NewsState.None;
+        if (ratingAsked == today || surveyAsked == today || set.Asked == today || news.Shown == today) return Ask.None;
+        if (News.Due(news, inFront)) return Ask.News;
         if (SurveyAsk.Due(daysUsed, surveyAsked, surveyAsks, surveyDone, today, inFront)) return Ask.Survey;
         if (SetAsk.Due(daysUsed, set, today, inFront)) return Ask.Questions;
         if (store && RatingAsk.Due(daysUsed, ratingAsked, ratingDone, today, inFront)) return Ask.Rating;

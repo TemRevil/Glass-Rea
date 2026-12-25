@@ -83,7 +83,7 @@ public sealed partial class AppPage : UserControl, IPage
         // A VPN carries the other apps' traffic, so it isn't in the apps' total; its share is of the connection.
         var total = app.IsTunnel ? report.ConnectionIn + report.ConnectionOut : report.NetIn + report.NetOut;
         KShareLabel.Text = L.T(app.IsTunnel ? "Share of your connection" : "Share of the period");
-        KShare.Text = total > 0 ? Fmt.Percent(Math.Min(1, (double)(app.NetIn + app.NetOut) / total)) : app.IsTunnel ? "-" : "0%";
+        KShare.Text = total > 0 ? Fmt.Percent(Math.Min(1, (double)(app.NetIn + app.NetOut) / total)) : app.IsTunnel ? "-" : L.Percent(0);
 
         var (canBlock, blocked) = AppBlocks.State(_rows);
         BlockButton.Content = L.T(blocked ? "Allow internet" : "Block internet");

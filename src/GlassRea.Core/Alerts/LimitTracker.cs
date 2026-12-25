@@ -1,4 +1,4 @@
-using System.Globalization;
+using GlassRea.Core.Text;
 
 namespace GlassRea.Core.Alerts;
 
@@ -33,11 +33,10 @@ public static class Bytes
 {
     public static string Format(long bytes)
     {
-        string[] units = ["B", "KB", "MB", "GB", "TB"];
+        var units = L.SizeUnits;
         double v = bytes;
         var u = 0;
-        while (v >= 1024 && u < units.Length - 1) { v /= 1024; u++; }
-        // Invariant culture: never Arabic-Indic digits or a locale decimal separator.
-        return u == 0 ? $"{bytes} B" : $"{v.ToString("0.##", CultureInfo.InvariantCulture)} {units[u]}";
+        while (v >= 1024 && u < units.Count - 1) { v /= 1024; u++; }
+        return $"{L.Number(v)} {units[u]}"; // always Latin digits, whatever Windows' region writes
     }
 }

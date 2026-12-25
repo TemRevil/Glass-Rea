@@ -103,7 +103,7 @@ The glass is the expensive part: it copies and blurs what's behind it every fram
 
 A live strip of the last two minutes runs along the top of every page.
 
-Glass-Rea speaks English and Simplified Chinese: it follows Windows' display language (Chinese for any Chinese), and Settings > General > Language picks one. Setup follows Windows too.
+Glass-Rea speaks English, French (Français, new in 1.2.18) and Simplified Chinese (中文): it follows Windows' display language (French for any French, Chinese for any Chinese), and Settings > General > Language picks one. Setup follows Windows too.
 
 <details>
 <summary><b>🔐 How VPNs and proxies are counted</b></summary>

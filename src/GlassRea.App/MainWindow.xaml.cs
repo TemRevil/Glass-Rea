@@ -135,6 +135,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Hide();
         _timer?.Stop();
         _timeInFront = TimeSpan.Zero;
+        NewsBar.IsOpen = false;
         RateBar.IsOpen = false;
         SurveyBar.IsOpen = false;
         QuestionsBar.IsOpen = false;
@@ -378,29 +379,38 @@ public sealed partial class MainWindow : Window
         catch (InvalidOperationException ex) { TwoCopies.Message = ex.Message; }
     }
 
-    // ---------- asking for a rating (the Store copy) or the survey ----------
+    // ---------- news, and asking for a rating (the Store copy) or the survey ----------
 
     private void CountDayOfUse()
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
         if (Preferences.State.LastUsed == today) return;
-        Preferences.Update(s => { s.DaysUsed = RatingAsk.CountDay(s.DaysUsed, s.LastUsed, today); s.LastUsed = today; });
+        Preferences.Update(s =>
+        {
+            if (s.LastUsed is null) s.NewsSeen = News.Latest; // someone new to the app: none of it is news
+            s.DaysUsed = RatingAsk.CountDay(s.DaysUsed, s.LastUsed, today);
+            s.LastUsed = today;
+        });
     }
 
     /// <summary>
-    /// Opens the rating or the survey bar when one is due (Core/Survey/Asks.cs): 5 seconds after the window comes to the
+    /// Opens the news, rating, survey or questions bar when one is due (Core/Survey/Asks.cs): 5 seconds after the window comes to the
     /// front, or as a page the person chose arrives. Never over another bar, the permission screen or a dialog.
     /// </summary>
     private void AskSomething()
     {
-        if (RateBar.IsOpen || SurveyBar.IsOpen || QuestionsBar.IsOpen) return;
+        if (NewsBar.IsOpen || RateBar.IsOpen || SurveyBar.IsOpen || QuestionsBar.IsOpen) return;
         var p = Preferences.State;
         var today = DateOnly.FromDateTime(DateTime.Now);
         var ask = Asks.Next(Packaging.IsPackaged, p.DaysUsed, today, _timeInFront, p.RatingAsked, p.RatingDone, p.SurveyAsked, p.SurveyAsks, p.SurveyDone,
-            QuestionSets.State);
+            QuestionSets.State, new NewsState(p.NewsSeen, p.NewsShown, p.WantsAsks));
         if (ask == Ask.None || !Calm()) return;
         switch (ask)
         {
+            case Ask.News:
+                Preferences.Update(s => { s.NewsSeen = News.Latest; s.NewsShown = today; });
+                NewsBar.IsOpen = true;
+                break;
             case Ask.Rating:
                 Preferences.Update(s => s.RatingAsked = today);
                 RateBar.IsOpen = true;
@@ -422,6 +432,13 @@ public sealed partial class MainWindow : Window
     private bool Calm() =>
         PermissionScreen.Visibility != Visibility.Visible && !FeatureOff.IsOpen && !Offline.IsOpen && !TwoCopies.IsOpen
         && Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Count == 0;
+
+    private void OnChooseLanguage(object sender, RoutedEventArgs e)
+    {
+        NewsBar.IsOpen = false;
+        SettingsPage.Open(SettingsPage.General);
+        Navigate("settings");
+    }
 
     private async void OnRateNow(object sender, RoutedEventArgs e)
     {

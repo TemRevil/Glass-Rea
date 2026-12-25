@@ -566,5 +566,9 @@
   "{0} devices online, scanned {1}": "{0} 台设备在线，扫描于 {1}",
   "Nothing": "没有",
   "Down {0}, up {1}": "下载 {0}，上传 {1}",
-  "Saved. This month now runs {0} to {1}.": "已保存。本月现在从 {0} 到 {1}。"
+  "Saved. This month now runs {0} to {1}.": "已保存。本月现在从 {0} 到 {1}。",
+  "Glass-Rea now comes in French too": "Glass-Rea 现在也支持法语",
+  "Pick your language in Settings > General > Language.": "在“设置 > 常规 > 语言”中选择你的语言。",
+  "Choose language": "选择语言",
+  "GB": "GB"
 }

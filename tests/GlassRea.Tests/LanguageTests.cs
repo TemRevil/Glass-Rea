@@ -7,7 +7,7 @@ using GlassRea.Core.Usage;
 
 namespace GlassRea.Tests;
 
-/// <summary>Tests that switch <see cref="L"/>'s language run alone, so no other test sees Chinese.</summary>
+/// <summary>Tests that switch <see cref="L"/>'s language run alone, so no other test sees another language.</summary>
 [CollectionDefinition("Language", DisableParallelization = true)]
 public sealed class LanguageCollection;
 
@@ -16,7 +16,8 @@ public sealed partial class LanguageTests : IDisposable
 {
     public void Dispose() => L.Use(L.English);
 
-    private static readonly IReadOnlyDictionary<string, string> Chinese = L.Table(L.Chinese);
+    /// <summary>Every language but English, each with a table that must be complete.</summary>
+    public static TheoryData<string> Translated => new(L.Languages.Select(l => l.Id).Where(id => id != L.English));
 
     private static string Root()
     {
@@ -128,39 +129,51 @@ public sealed partial class LanguageTests : IDisposable
         }
     }
 
-    [Fact]
-    public void EveryTextHasItsChinese()
+    [Theory, MemberData(nameof(Translated))]
+    public void EveryTextIsTranslated(string language)
     {
-        var missing = Used().Concat(BuiltAtRunTime()).Distinct().Where(t => !Chinese.ContainsKey(t)).ToList();
-        Assert.True(missing.Count == 0, "No Chinese for:\n" + string.Join("\n", missing));
+        var table = L.Table(language);
+        var missing = Used().Concat(BuiltAtRunTime()).Distinct().Where(t => !table.ContainsKey(t)).ToList();
+        Assert.True(missing.Count == 0, $"No {language} for:\n" + string.Join("\n", missing));
     }
 
-    [Fact]
-    public void TheTableHoldsNothingUnused()
+    [Theory, MemberData(nameof(Translated))]
+    public void TheTableHoldsNothingUnused(string language)
     {
         var used = Used().Concat(BuiltAtRunTime()).ToHashSet();
-        var unused = Chinese.Keys.Where(k => !used.Contains(k)).ToList();
+        var unused = L.Table(language).Keys.Where(k => !used.Contains(k)).ToList();
         Assert.True(unused.Count == 0, "Unused:\n" + string.Join("\n", unused));
     }
 
-    [Fact]
-    public void EachTranslationKeepsItsValues()
+    [Theory, MemberData(nameof(Translated))]
+    public void EachTranslationKeepsItsValues(string language)
     {
-        foreach (var (english, chinese) in Chinese)
+        foreach (var (english, words) in L.Table(language))
         {
             static string Holes(string s) => string.Join(",", Regex.Matches(s, @"\{\d\}").Select(m => m.Value).Distinct().Order());
-            Assert.True(Holes(english) == Holes(chinese), $"{english} => {chinese}");
+            Assert.True(Holes(english) == Holes(words), $"{english} => {words}");
+        }
+    }
+
+    [Theory, MemberData(nameof(Translated))]
+    public void EachTranslationFollowsTheTextRules(string language)
+    {
+        foreach (var (english, words) in L.Table(language))
+        {
+            Assert.DoesNotContain("\u2014", words); // em dash, and so the Chinese "——"
+            Assert.DoesNotMatch("[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]", words); // Latin digits only
+            Assert.False(string.IsNullOrWhiteSpace(words), english);
         }
     }
 
     [Fact]
-    public void ChineseFollowsTheTextRules()
+    public void FrenchPunctuationNeverStartsALine()
     {
-        foreach (var (english, chinese) in Chinese)
+        // French puts a space before : ; ? ! % and inside « », which must not break.
+        foreach (var (english, words) in L.Table(L.French))
         {
-            Assert.DoesNotContain("\u2014", chinese); // em dash, and so the Chinese "——"
-            Assert.DoesNotMatch("[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]", chinese); // Latin digits only
-            Assert.False(string.IsNullOrWhiteSpace(chinese), english);
+            Assert.DoesNotMatch("(?<!\u00A0)([:;?!](?=\\s|$)|[%»])|«(?!\u00A0)|\"", words);
+            Assert.Equal(english.StartsWith(' '), words.StartsWith(' ')); // glued after another text, like " on {0}"
         }
     }
 
@@ -169,7 +182,7 @@ public sealed partial class LanguageTests : IDisposable
     {
         string[] attributes = ["Text", "Content", "Header", "PlaceholderText", "Title", "Message", "ToolTipService.ToolTip", "OnContent", "OffContent",
             "Description", "AutomationProperties.Name", "Label", "CloseButtonText", "PrimaryButtonText", "SecondaryButtonText"];
-        string[] same = ["Glass-Rea", "GB", ".NET 10", "temrevil.com"]; // the same in every language
+        string[] same = ["Glass-Rea", ".NET 10", "temrevil.com"]; // the same in every language
         var pattern = new Regex(@"(?<![\w.:])(" + string.Join("|", attributes.Select(Regex.Escape)) + ")=\"([^\"{]*[A-Za-z]{2}[^\"]*)\"");
         var left = Sources("*.xaml").SelectMany(f => pattern.Matches(File.ReadAllText(f)).Select(m => $"{Path.GetFileName(f)}: {m.Value}"))
             .Where(m => !same.Any(s => m.EndsWith($"=\"{s}\"", StringComparison.Ordinal))).ToList();
@@ -181,7 +194,11 @@ public sealed partial class LanguageTests : IDisposable
     [InlineData("zh-TW", L.Chinese)]
     [InlineData("zh-Hant-HK", L.Chinese)]
     [InlineData("en-US", L.English)]
-    [InlineData("fr-FR", L.English)]
+    [InlineData("fr-FR", L.French)]
+    [InlineData("fr-CA", L.French)]
+    [InlineData("fr", L.French)]
+    [InlineData("frr-DE", L.English)] // North Frisian
+    [InlineData("de-DE", L.English)]
     [InlineData("", L.English)]
     public void WindowsLanguagePicksOne(string windows, string expected) => Assert.Equal(expected, L.ForWindows(windows));
 
@@ -202,6 +219,38 @@ public sealed partial class LanguageTests : IDisposable
         Assert.Equal("6 Dec 2026", L.Date(day, "d MMM yyyy"));
         Assert.Equal("22nd", L.Ordinal(22));
         Assert.Equal("One. Two.", L.Sentences("One.", "Two."));
+    }
+
+    [Fact]
+    public void FrenchWordsDatesNumbersAndSizes()
+    {
+        var day = new DateTime(2026, 12, 6, 14, 5, 0);
+        var first = new DateTime(2026, 8, 1);
+        L.Use(L.French);
+        Assert.Equal("Aperçu", L.T("Overview"));
+        Assert.Equal("Chrome s'est connecté à Internet", L.F("{0} went online", "Chrome"));
+        Assert.Equal("6 déc. 2026, 14:05", L.Date(day, "d MMM yyyy, HH:mm"));
+        Assert.Equal("dimanche 6 déc. 2026", L.Date(day, "dddd, d MMM yyyy"));
+        Assert.Equal("samedi 1er août", L.Date(first, "dddd d MMMM"));
+        Assert.Equal("1er août 2026", L.Date(first, "d MMM yyyy"));
+        Assert.Equal("Août 2026", L.Capital(L.Date(first, "MMMM yyyy")));
+        Assert.Equal("1er", L.Ordinal(1));
+        Assert.Equal("15", L.Ordinal(15));
+        Assert.Equal("1,5 Go", Bytes.Format(1610612736));
+        Assert.Equal("0 o", Bytes.Format(0));
+        Assert.Equal("1,50", L.Number(1.5, "0.00"));
+        Assert.Equal("87\u00A0%", L.Percent(87));
+        Assert.Equal("a, b", L.List(["a", "b"]));
+        Assert.Equal("Un. Deux.", L.Sentences("Un.", "Deux."));
+        var limit = AlertText.Of(new AlertInfo(2, 0, "limit", "", "", AlertText.LimitArgs("Monthly", 100, 51L << 30, 50L << 30, 1)));
+        Assert.Equal("51 Go sur 50 Go utilisés ce mois-ci. Glass-Rea ne coupe pas votre connexion. Le compteur repart de zéro le 1er.", limit.Body);
+        // An alert stored by an old version, in English words only.
+        var old = new AlertInfo(1, 0, "limit", "80% of your daily limit used", "8.5 GB of 10 GB used today. The count starts again at midnight.");
+        Assert.StartsWith("8,5 Go sur 10 Go", AlertText.Of(old).Body);
+        L.Use(L.English);
+        Assert.Equal("1.5 GB", Bytes.Format(1610612736));
+        Assert.Equal("87%", L.Percent(87));
+        Assert.Equal("December 2026", L.Capital(L.Date(day, "MMMM yyyy")));
     }
 
     [Fact]
