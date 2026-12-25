@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.18
+
+- Glass-Rea is now in French: every page, alert, notification, the survey and setup, with dates, numbers and sizes the French way (1,5 Go). It follows Windows' display language, and Settings > General > Language picks English, Français or 中文. After the update, a bar in the window says so once.
+
 ## 1.2.17
 
 - A simpler window with five pages: Overview, Apps, Devices, Alerts and Settings. Connections and Firewall are part of Apps now: click an app to see who it talked to and to block it, or use its Internet switch in the list.
