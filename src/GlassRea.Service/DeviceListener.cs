@@ -18,7 +18,7 @@ public sealed class DeviceListener(Database db, DeviceScanner scanner, FirewallM
     private static readonly IPAddress MdnsGroup = IPAddress.Parse("224.0.0.251");
     private readonly Dictionary<string, long> _saved = new(StringComparer.Ordinal);
     private Dictionary<IPAddress, string> _arp = [];
-    private long _arpAt = long.MinValue, _scanAskedAt = long.MinValue;
+    private long _arpAt = -1, _scanAskedAt = -1;
 
     /// <summary>
     /// Listens only while Device discovery is allowed. Turning it off closes both sockets and removes the firewall rule
@@ -126,7 +126,7 @@ public sealed class DeviceListener(Database db, DeviceScanner scanner, FirewallM
 
     private string? MacOf(IPAddress ip)
     {
-        if (!_arp.ContainsKey(ip) && Environment.TickCount64 - _arpAt > 5000)
+        if (!_arp.ContainsKey(ip) && (_arpAt < 0 || Environment.TickCount64 - _arpAt > 5000))
         {
             _arp = Native.ArpTable().Where(a => a.Type is 3 or 4 && a.Mac.Length == 6 && a.Mac.Any(b => b != 0))
                 .GroupBy(a => a.Address).ToDictionary(g => g.Key, g => Mac(g.First().Mac));
@@ -139,7 +139,8 @@ public sealed class DeviceListener(Database db, DeviceScanner scanner, FirewallM
     private void ScanSoon(CancellationToken ct)
     {
         var now = Environment.TickCount64;
-        if (now - Interlocked.Read(ref _scanAskedAt) < 60_000) return;
+        var last = Interlocked.Read(ref _scanAskedAt);
+        if (last >= 0 && now - last < 60_000) return;
         Interlocked.Exchange(ref _scanAskedAt, now);
         _ = Task.Delay(TimeSpan.FromSeconds(10), ct).ContinueWith(t => { if (!t.IsCanceled) scanner.RequestScan(); }, TaskScheduler.Default);
     }
