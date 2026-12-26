@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.19
+
+- What an app sends and receives through a VPN's or proxy tool's local port (127.0.0.1) counts as that app's use. It was missing from the app and from the totals.
+- A device joining your network starts a scan a few seconds later instead of waiting for the next one, and devices are recognised by the names they announce between scans.
+- Links are easy to read in the light theme: they showed in the dark theme's pale blue.
+
 ## 1.2.18
 
 - Glass-Rea is now in French: every page, alert, notification, the survey and setup, with dates, numbers and sizes the French way (1,5 Go). It follows Windows' display language, and Settings > General > Language picks English, Français or 中文. After the update, a bar in the window says so once.
