@@ -41,7 +41,7 @@ Releases live on GitHub. The app's updater (`App/Support/Updater.cs`, `Core/Upda
 
 Only the Windows App SDK parts in use are referenced (WinUI, Foundation, InteractiveExperiences), not the whole SDK, and `Directory.Build.targets` keeps WinUI's text to the app's own languages. `.signpath/artifact-configurations/payload.xml` lists the uninstaller too; SignPath's own copy must match before a release.
 
-A change isn't done until the build has no warnings and the tests pass. A new test must be seen failing (revert the fix, watch it go red) before it counts.
+A change isn't done until the build has no warnings and the tests pass. A list written `[a, b]` for a read-only interface (`IReadOnlyList<T>`) needs its array type, `(string[])[a, b]`: GitHub's build refuses it otherwise (CsWinRT1032), even when the build on this PC passes, so check the CI run on `main` before releasing. A new test must be seen failing (revert the fix, watch it go red) before it counts.
 
 ## Logs
 

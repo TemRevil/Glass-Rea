@@ -15,7 +15,7 @@ public static class L
     public const string French = "fr";
 
     /// <summary>Every language, each named in its own words, so anyone can find theirs in Settings.</summary>
-    public static readonly IReadOnlyList<(string Id, string Name)> Languages = [(English, "English"), (French, "Français"), (Chinese, "中文")];
+    public static readonly IReadOnlyList<(string Id, string Name)> Languages = ((string, string)[])[(English, "English"), (French, "Français"), (Chinese, "中文")];
 
     private static readonly IReadOnlyDictionary<string, string> None = new Dictionary<string, string>();
     private static IReadOnlyDictionary<string, string> _words = None;
@@ -110,7 +110,7 @@ public static class L
     public static string Percent(int value) => value.ToString(CultureInfo.InvariantCulture) + (Current == French ? "\u00A0%" : "%");
 
     /// <summary>Sizes from a byte up. French counts in octets.</summary>
-    public static IReadOnlyList<string> SizeUnits => Current == French ? ["o", "Ko", "Mo", "Go", "To"] : ["B", "KB", "MB", "GB", "TB"];
+    public static IReadOnlyList<string> SizeUnits => Current == French ? (string[])["o", "Ko", "Mo", "Go", "To"] : (string[])["B", "KB", "MB", "GB", "TB"];
 
     public static IReadOnlyDictionary<string, string> Table(string language)
     {
