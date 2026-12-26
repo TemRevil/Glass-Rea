@@ -305,10 +305,8 @@ public static class Appearance
             Pin(dict, "AccentTextFillColorSecondaryBrush", d ? ramp["SystemAccentColorDark3"] : ramp["SystemAccentColorLight3"]);
             Pin(dict, "AccentTextFillColorTertiaryBrush", d ? ramp["SystemAccentColorDark1"] : ramp["SystemAccentColorLight2"]);
             Pin(dict, "AccentFillColorSelectedTextBackgroundBrush", ramp["SystemAccentColor"]);
-            // Links resolve their colour inside the control library, past the brushes above.
-            Pin(dict, "HyperlinkButtonForeground", d ? ramp["SystemAccentColorDark2"] : ramp["SystemAccentColorLight3"]);
-            Pin(dict, "HyperlinkButtonForegroundPointerOver", d ? ramp["SystemAccentColorDark3"] : ramp["SystemAccentColorLight3"]);
-            Pin(dict, "HyperlinkButtonForegroundPressed", d ? ramp["SystemAccentColorDark1"] : ramp["SystemAccentColorLight2"]);
+            // Links follow the text brushes above. Don't pin their own keys (HyperlinkButtonForeground) too: that wrote the
+            // dark theme's colour over the light one's.
             dict["SystemAccentColor"] = ramp["SystemAccentColor"];
         }
         if (_root is null) return;
