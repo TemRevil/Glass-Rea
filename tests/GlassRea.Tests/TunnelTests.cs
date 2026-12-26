@@ -74,4 +74,13 @@ public class ThroughTunnelTests
         acc.AddThroughTunnel(Warp, t, 5000, outbound: false);
         Assert.Equal(0, acc.Live(t, 1).In.Sum());
     }
+
+    [Fact]
+    public void FirstRefreshRunsImmediatelyWithoutInt64Overflow()
+    {
+        Assert.True(GlassRea.Service.Capture.EtwCapture.IntervalElapsed(0, GlassRea.Service.Capture.EtwCapture.Never, 15_000));
+        Assert.True(GlassRea.Service.Capture.EtwCapture.IntervalElapsed(21_098_104, GlassRea.Service.Capture.EtwCapture.Never, 15_000));
+        Assert.False(GlassRea.Service.Capture.EtwCapture.IntervalElapsed(10_000, 1_000, 15_000));
+        Assert.True(GlassRea.Service.Capture.EtwCapture.IntervalElapsed(20_000, 1_000, 15_000));
+    }
 }
